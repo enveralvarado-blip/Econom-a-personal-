@@ -1,0 +1,3556 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>control financiero</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --border: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    header.app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, #0f766e, #134e4a);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25);
+    }
+
+    .card-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-net {
+      background: linear-gradient(145deg, #065f46, #047857);
+      color: #fff;
+      border: none;
+    }
+
+    .pill-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      background: #f0fdfa;
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 35;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 8px 3px 10px;
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-btn .ico {
+      font-size: 1.08rem;
+      line-height: 1.1;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Modal integrado en HTML (sin window.alert, window.confirm ni window.prompt) -->
+  <div id="app-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 mb-1">Título</h3>
+      <p id="modal-desc" class="text-xs sm:text-sm text-slate-600 mb-4"></p>
+      <div id="modal-inputs" class="space-y-3 mb-5 hidden"></div>
+      <div class="flex justify-end gap-2">
+        <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button id="modal-confirm" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 transition cursor-pointer">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabecera Principal -->
+  <header class="app-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight flex items-center gap-2">
+            <span>📊</span>
+            <span>control financiero</span>
+          </h1>
+          <p class="text-xs text-teal-100/90 mt-0.5">
+            Control General (Anual · Mensual · Diario · Deudas) · Entrenos · Fisio · IVA / IRPF
+          </p>
+        </div>
+
+        <!-- Selector Global Sin IVA / Con IVA, % IVA y botones de respaldo -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center rounded-xl bg-slate-950/45 p-1 border border-white/20">
+            <button id="hdrBtnSinIva" type="button" onclick="setIvaMode('sin_iva')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
+              Sin IVA
+            </button>
+            <button id="hdrBtnConIva" type="button" onclick="setIvaMode('con_iva')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
+              Con IVA
+            </button>
+            <div class="flex items-center pl-2 pr-1 gap-1 text-xs text-teal-100">
+              <label for="hdrIvaPct" class="font-semibold">IVA %</label>
+              <input id="hdrIvaPct" type="number" step="1" min="0" max="50" value="21"
+                onchange="setIvaPct(this.value)"
+                class="w-12 rounded-md bg-white/15 border border-white/25 px-1.5 py-0.5 text-center text-xs font-bold text-white focus:bg-white focus:text-slate-900 focus:outline-none tabular-nums" />
+            </div>
+          </div>
+
+          <button type="button" onclick="downloadHtmlApp()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 text-white transition cursor-pointer">
+            ⬇️ App .html
+          </button>
+          <button type="button" onclick="exportJsonFile()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 text-white transition cursor-pointer">
+            💾 JSON
+          </button>
+          <button type="button" onclick="switchView('respaldo')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 text-white transition cursor-pointer">
+            ⚙️ Respaldo
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-2.5 px-3 py-1.5 rounded-xl bg-black/15 text-[11px] sm:text-xs flex flex-wrap items-center justify-between gap-2 text-teal-50">
+        <span id="saveStatus">✅ Guardado automático activo</span>
+        <span id="ivaModeSummaryBadge" class="font-bold">Modo: Sin IVA</span>
+      </div>
+    </div>
+
+    <!-- Navegación superior en escritorio / tablet (ámbitos bien definidos) -->
+    <div class="bg-white text-slate-600 border-b border-slate-200 hidden sm:block">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto no-scrollbar gap-1">
+        <button type="button" data-tab="mensual_anual" onclick="switchView('mensual_anual')" class="top-tab-btn whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 border-teal-700 text-teal-800 transition cursor-pointer">
+          🗓️ General: Anual y Mensual
+        </button>
+        <button type="button" data-tab="entrenos" onclick="switchView('entrenos')" class="top-tab-btn whitespace-nowrap px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent hover:text-slate-900 transition cursor-pointer">
+          🏋️ Entrenos
+        </button>
+        <button type="button" data-tab="fisio" onclick="switchView('fisio')" class="top-tab-btn whitespace-nowrap px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent hover:text-slate-900 transition cursor-pointer">
+          🩺 Fisio
+        </button>
+        <button type="button" data-tab="diario_deudas" onclick="switchView('diario_deudas')" class="top-tab-btn whitespace-nowrap px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent hover:text-slate-900 transition cursor-pointer">
+          💳 Diario y Deudas
+        </button>
+        <button type="button" data-tab="iva_fiscal" onclick="switchView('iva_fiscal')" class="top-tab-btn whitespace-nowrap px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent hover:text-slate-900 transition cursor-pointer">
+          🧾 IVA / IRPF
+        </button>
+        <button type="button" data-tab="respaldo" onclick="switchView('respaldo')" class="top-tab-btn whitespace-nowrap px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent hover:text-slate-900 transition cursor-pointer">
+          ⚙️ Respaldo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- 1) CONTROL GENERAL: REGISTRO ANUAL Y DETALLE MENSUAL -->
+    <section id="view-mensual_anual" class="app-view space-y-5">
+      <div class="card-panel p-4 bg-slate-50 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">🏛️ Ámbito Control General · Registro Anual y Mensual</span>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Consolidado de 12 meses y gastos fijos del Excel (14.004,00 € anuales) sincronizados con Entrenos, Fisio y Diario.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="switchView('entrenos')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 cursor-pointer">
+            🏋️ Ir a Entrenos
+          </button>
+          <button type="button" onclick="switchView('fisio')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-200 cursor-pointer">
+            🩺 Ir a Fisio
+          </button>
+          <button type="button" onclick="switchView('diario_deudas')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 cursor-pointer">
+            💳 Diario y Deudas →
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs Anuales -->
+      <div id="anual-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 tabular-nums"></div>
+
+      <!-- Consolidado Anual por Mes (Enero–Diciembre) -->
+      <div class="card-panel overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 id="anualTitulo" class="text-base sm:text-lg font-extrabold text-slate-900">Registro Anual por Mes (Enero–Diciembre)</h2>
+            <p id="anualSubtitulo" class="text-xs text-slate-500">Desglose de ingresos (Entrenos, Fisio, Diario), gastos fijos, comida/extras y balance</p>
+          </div>
+          <span class="text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full">12 Meses</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm tabular-nums">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                <th class="py-3 px-3 font-bold">Mes</th>
+                <th class="py-3 px-3 font-bold text-right">Ing. Entrenos</th>
+                <th class="py-3 px-3 font-bold text-right">Ing. Fisio</th>
+                <th class="py-3 px-3 font-bold text-right">Ing. Diario</th>
+                <th class="py-3 px-3 font-bold text-right">Total Ingresos</th>
+                <th class="py-3 px-3 font-bold text-right">Gastos Fijos</th>
+                <th class="py-3 px-3 font-bold text-right">Comida + Extras</th>
+                <th class="py-3 px-3 font-bold text-right">Gastos Diarios</th>
+                <th class="py-3 px-3 font-bold text-right">Total Gastos</th>
+                <th class="py-3 px-3 font-bold text-right">Balance Mes</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-anual-body" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="tabla-anual-foot" class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detalle Mensual de Gastos (sin ingresos online/presenciales) -->
+      <div class="card-panel p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <label for="select-mes-detalle" class="text-sm font-bold text-slate-700">Detalle Mensual:</label>
+            <select id="select-mes-detalle" onchange="renderMensual()" class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-teal-600 focus:outline-none cursor-pointer"></select>
+          </div>
+          <span class="text-xs text-slate-500">Edita directamente cada importe o concepto, añade gastos fijos o elimina filas</span>
+        </div>
+        <div id="mensual-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums"></div>
+      </div>
+
+      <!-- Gastos Fijos, Comida y Extras -->
+      <div class="card-panel overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">💸 Gastos Mensuales (Fijos, Comida y Extras)</h3>
+            <p class="text-xs text-slate-500">Casa, Préstamo Casa, Transporte, Deuda FFA, Deuda Olivia, Olivia, Alimentación, Envío Venezuela, Betsy, Teléfono, Laboral, Comida y Extras</p>
+          </div>
+          <button type="button" onclick="openAddGastoFijoModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white transition cursor-pointer shrink-0">
+            + Añadir Gasto Fijo
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm tabular-nums">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">Concepto</th>
+                <th class="py-2.5 px-3 font-bold">Tipo</th>
+                <th class="py-2.5 px-3 font-bold text-right">Monto (€)</th>
+                <th class="py-2.5 px-3 font-bold text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="mensual-gastos-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2) ENTRENOS (Entrenador Personal: cobros/facturas, gastos, retenciones 0%/7%/15%, IVA/IRPF Mod. 303 y 130, y Simulador propio) -->
+    <section id="view-entrenos" class="app-view hidden space-y-5">
+      <div class="card-panel p-4 bg-teal-50/70 border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-teal-800">🏋️ Ámbito Entrenos · Entrenador Personal</span>
+          <p class="text-xs text-slate-600 mt-0.5">Registra aquí exclusivamente cobros y gastos de Entrenos, revisa su IVA/IRPF y simula tu neto e impuestos.</p>
+        </div>
+        <div id="entrenos-kpis" class="flex flex-wrap gap-2 text-xs tabular-nums"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Alta Cobro / Factura Entrenos -->
+        <div class="card-panel p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">➕ Nuevo cobro / factura Entrenos</h2>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">Ret. 0% / 7% / 15%</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyPresetEntreno('Particular', 0, 'Sesión entrenamiento personal', 50, 'sin_iva')" class="pill-btn">🏋️ Sesión 50 € (0%)</button>
+            <button type="button" onclick="applyPresetEntreno('Particular', 0, 'Bono 10 sesiones PT', 450, 'sin_iva')" class="pill-btn">🎟️ Bono 450 € (0%)</button>
+            <button type="button" onclick="applyPresetEntreno('Centro Nuevo', 7, 'Factura centro 7%', 500, 'sin_iva')" class="pill-btn">⚡ Centro 7%</button>
+            <button type="button" onclick="applyPresetEntreno('Centro / Gimnasio', 15, 'Sesiones centro deportivo', 600, 'sin_iva')" class="pill-btn">🏢 Centro 15%</button>
+          </div>
+
+          <form onsubmit="addEntrenoIngreso(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="entIngFecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+                <input id="entIngFecha" type="date" required oninput="updateEntrenoPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="entIngTipo" class="block text-xs font-bold text-slate-600 mb-1">Tipo / Cliente</label>
+                <select id="entIngTipo" onchange="onEntrenoTipoChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                  <option value="Particular">Particular (0% ret.)</option>
+                  <option value="Centro Nuevo">Centro Nuevo (7% ret.)</option>
+                  <option value="Centro / Gimnasio">Centro / Gimnasio (15% ret.)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="entIngCliente" class="block text-xs font-bold text-slate-600 mb-1">Cliente / Centro</label>
+                <input id="entIngCliente" type="text" required placeholder="Ej. Alumno PT / Box Fit" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="entIngConcepto" class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
+                <input id="entIngConcepto" type="text" required placeholder="Ej. Bono 10 sesiones / Plan online" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="entIngBase" class="block text-xs font-bold text-slate-600 mb-1">Importe (€)</label>
+                <input id="entIngBase" type="number" step="0.01" min="0.01" required placeholder="0.00" oninput="updateEntrenoPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="entIngModoIva" class="block text-xs font-bold text-slate-600 mb-1">IVA</label>
+                <select id="entIngModoIva" onchange="updateEntrenoPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                  <option value="sin_iva">Sin IVA</option>
+                  <option value="iva_incluido">IVA incluido</option>
+                  <option value="mas_iva">+IVA aparte</option>
+                </select>
+              </div>
+              <div>
+                <label for="entIngRetPct" class="block text-xs font-bold text-slate-600 mb-1">% Retención</label>
+                <input id="entIngRetPct" type="number" step="0.1" min="0" max="50" value="0" oninput="updateEntrenoPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 tabular-nums">
+              <div class="text-xs font-extrabold text-emerald-950 mb-2">Vista previa rendimiento neto Entrenos</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div class="bg-white rounded-lg p-2.5 border border-emerald-100">
+                  <span class="text-slate-500 block">Retención</span>
+                  <strong id="entPrevRet" class="text-amber-700 font-bold text-sm">0,00 €</strong>
+                </div>
+                <div class="bg-white rounded-lg p-2.5 border border-emerald-100">
+                  <span class="text-slate-500 block">Cobras banco</span>
+                  <strong id="entPrevBanco" class="text-teal-800 font-bold text-sm">0,00 €</strong>
+                </div>
+                <div class="bg-white rounded-lg p-2.5 border border-emerald-100">
+                  <span class="text-slate-500 block">IRPF est. (20%)</span>
+                  <strong id="entPrevIrpf" class="text-slate-800 font-bold text-sm">0,00 €</strong>
+                </div>
+                <div class="bg-white rounded-lg p-2.5 border border-emerald-100">
+                  <span class="text-slate-500 block">NETO ENTRENO</span>
+                  <strong id="entPrevNeto" class="text-emerald-700 font-extrabold text-sm">0,00 €</strong>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 transition cursor-pointer">
+              Guardar cobro / factura Entrenos
+            </button>
+          </form>
+        </div>
+
+        <!-- Alta Gasto Entrenos -->
+        <div class="card-panel p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">➖ Nuevo gasto Entrenos</h2>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Gasto PT</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyPresetEntrenoGasto('Alquiler espacio / canon box', 'Espacio / Box', 350.00, 'sin_iva')" class="pill-btn">🏋️ Box 350 €</button>
+            <button type="button" onclick="applyPresetEntrenoGasto('Material entrenamiento / bandas', 'Material PT', 95.00, 'sin_iva')" class="pill-btn">🎒 Material PT 95 €</button>
+            <button type="button" onclick="applyPresetEntrenoGasto('Cuota RETA autónomos', 'Seguridad Social', 267.65, 'sin_iva')" class="pill-btn">🏛️ RETA 267,65 €</button>
+          </div>
+
+          <form onsubmit="addEntrenoGasto(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="entGasFecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+                <input id="entGasFecha" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="entGasImporte" class="block text-xs font-bold text-slate-600 mb-1">Importe (€)</label>
+                <input id="entGasImporte" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="entGasModoIva" class="block text-xs font-bold text-slate-600 mb-1">IVA</label>
+                <select id="entGasModoIva" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                  <option value="sin_iva">Sin IVA</option>
+                  <option value="base_mas_iva">Base + IVA</option>
+                  <option value="total_iva_inc">Total IVA inc.</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="entGasConcepto" class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
+                <input id="entGasConcepto" type="text" required placeholder="Ej. Canon box / Material" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="entGasCat" class="block text-xs font-bold text-slate-600 mb-1">Categoría</label>
+                <input id="entGasCat" type="text" required placeholder="Ej. Espacio / Material PT" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 transition cursor-pointer">
+              Guardar gasto Entrenos
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Listas Editables y Eliminables de Entrenos -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card-panel p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">🏋️ Cobros / Facturas Entrenos (<span id="entIngCount">0</span>)</h3>
+            <span id="entIngTotalBadge" class="text-xs font-bold text-emerald-700 tabular-nums">0,00 €</span>
+          </div>
+          <div id="listaEntrenosIngresos" class="space-y-2.5"></div>
+        </div>
+
+        <div class="card-panel p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">🧾 Gastos Entrenos (<span id="entGasCount">0</span>)</h3>
+            <span id="entGasTotalBadge" class="text-xs font-bold text-rose-700 tabular-nums">0,00 €</span>
+          </div>
+          <div id="listaEntrenosGastos" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Modelo IVA / IRPF específico de Entrenos (Mod. 303 + Mod. 130) -->
+      <div class="card-panel p-5 sm:p-6 border-teal-200 bg-teal-50/30">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-teal-100">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span>🧾</span> IVA / IRPF Entrenos (Mod. 303 + Mod. 130 PT)
+          </h2>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900">Modelo Entrenos</span>
+        </div>
+        <div id="entrenos-fiscal-box" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3 text-xs tabular-nums"></div>
+      </div>
+
+      <!-- Simulador de Objetivo Neto e Impuestos de Entrenos -->
+      <div class="card-panel p-5 sm:p-6">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+          <span>🎯</span> Simulador Entrenos: Neto y Pago de Impuestos
+        </h2>
+
+        <label for="simNetoDeseado" class="block text-xs font-bold text-slate-600 mb-1">Neto mensual deseado en Entrenos (€)</label>
+        <input id="simNetoDeseado" type="number" step="50" min="0" value="2000" oninput="renderSimulador()"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none mb-3" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div>
+            <label for="simGastosMes" class="block text-xs font-bold text-slate-600 mb-1">Gastos fijos mes Entrenos (€)</label>
+            <input id="simGastosMes" type="number" step="0.01" min="0" value="717.65" oninput="renderSimulador()"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="simRetMedia" class="block text-xs font-bold text-slate-600 mb-1">% Retención media Entrenos</label>
+            <input id="simRetMedia" type="number" step="1" min="0" max="50" value="15" oninput="renderSimulador()"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2 text-xs sm:text-sm tabular-nums">
+          <div class="flex justify-between items-center">
+            <span class="text-slate-700 font-medium">Facturación bruta mes Entrenos</span>
+            <strong id="simFactMes" class="text-base font-extrabold text-emerald-900">0,00 €</strong>
+          </div>
+          <div class="flex justify-between items-center border-t border-dashed border-emerald-200 pt-2">
+            <span class="text-slate-700 font-medium">Facturación bruta semana Entrenos</span>
+            <strong id="simFactSem" class="font-bold text-emerald-900">0,00 €</strong>
+          </div>
+          <div class="flex justify-between items-center border-t border-dashed border-emerald-200 pt-2">
+            <span class="text-slate-700 font-medium">Cobro banco mes Entrenos</span>
+            <strong id="simBancoMes" class="font-bold text-teal-800">0,00 €</strong>
+          </div>
+          <div class="flex justify-between items-center border-t border-dashed border-emerald-200 pt-2">
+            <span class="text-slate-700 font-medium">Pago trimestral estimado Mod. 130 (IRPF)</span>
+            <strong id="simMod130Trim" class="font-bold text-amber-800">0,00 €</strong>
+          </div>
+          <div class="flex justify-between items-center border-t border-dashed border-emerald-200 pt-2">
+            <span class="text-slate-700 font-medium">Pago trimestral estimado Mod. 303 (IVA)</span>
+            <strong id="simMod303Trim" class="font-bold text-sky-800">0,00 €</strong>
+          </div>
+          <div class="flex justify-between items-center border-t border-dashed border-emerald-200 pt-2">
+            <span class="text-slate-700 font-medium">Pago impuestos total estimado (IRPF + IVA trim.)</span>
+            <strong id="simImpuestosTotalTrim" class="font-extrabold text-rose-800">0,00 €</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3) FISIO (Fisioterapia / Clínica: Enero 60€, Abril 100€, Mayo 50€, Noviembre 50€, más IVA/IRPF y Simulador propio) -->
+    <section id="view-fisio" class="app-view hidden space-y-5">
+      <div class="card-panel p-4 bg-cyan-50/70 border-cyan-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-800">🩺 Ámbito Fisio · Fisioterapia / Clínica</span>
+          <p class="text-xs text-slate-600 mt-0.5">Registros propios de Fisioterapia (incluye Enero 60,00 €, Abril 100,00 €, Mayo 50,00 € y Noviembre 50,00 €) con su modelo fiscal y simulador.</p>
+        </div>
+        <div id="fisio-kpis" class="flex flex-wrap gap-2 text-xs tabular-nums"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Alta Cobro Fisio -->
+        <div class="card-panel p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">➕ Nuevo cobro Fisioterapia</h2>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800">Fisioterapia</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyPresetFisio('Particular', 0, 'Sesión fisioterapia particular', 60, 'sin_iva')" class="pill-btn">🩺 Sesión 60 € (0%)</button>
+            <button type="button" onclick="applyPresetFisio('Clínica / Nuevo', 7, 'Factura clínica 7%', 400, 'sin_iva')" class="pill-btn">⚡ Clínica 400 € (-7%)</button>
+            <button type="button" onclick="applyPresetFisio('Clínica', 15, 'Sesiones clínica fisioterapia', 600, 'sin_iva')" class="pill-btn">🏥 Clínica 600 € (-15%)</button>
+          </div>
+
+          <form onsubmit="addFisioIngreso(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="fisIngFecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+                <input id="fisIngFecha" type="date" required oninput="updateFisioPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-cyan-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="fisIngTipo" class="block text-xs font-bold text-slate-600 mb-1">Tipo de atención</label>
+                <select id="fisIngTipo" onchange="onFisioTipoChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-cyan-600 focus:outline-none">
+                  <option value="Particular">Particular (0% ret.)</option>
+                  <option value="Clínica / Nuevo">Clínica / Nuevo (7% ret.)</option>
+                  <option value="Clínica">Clínica (15% ret.)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="fisIngCliente" class="block text-xs font-bold text-slate-600 mb-1">Clínica / Paciente</label>
+                <input id="fisIngCliente" type="text" required placeholder="Ej. Clínica Fisio / Paciente" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-cyan-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="fisIngConcepto" class="block text-xs font-bold text-slate-600 mb-1">Tratamiento / Concepto</label>
+                <input id="fisIngConcepto" type="text" required placeholder="Ej. Fisioterapia / Readaptación" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-cyan-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="fisIngBase" class="block text-xs font-bold text-slate-600 mb-1">Importe (€)</label>
+                <input id="fisIngBase" type="number" step="0.01" min="0.01" required placeholder="0.00" oninput="updateFisioPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-cyan-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="fisIngModoIva" class="block text-xs font-bold text-slate-600 mb-1">IVA</label>
+                <select id="fisIngModoIva" onchange="updateFisioPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-cyan-600 focus:outline-none">
+                  <option value="sin_iva">Sin IVA</option>
+                  <option value="iva_incluido">IVA incluido</option>
+                  <option value="mas_iva">+IVA aparte</option>
+                </select>
+              </div>
+              <div>
+                <label for="fisIngRetPct" class="block text-xs font-bold text-slate-600 mb-1">% Retención</label>
+                <input id="fisIngRetPct" type="number" step="0.1" min="0" max="50" value="0" oninput="updateFisioPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-cyan-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-cyan-50 border border-cyan-200 p-3.5 tabular-nums">
+              <div class="text-xs font-extrabold text-cyan-950 mb-2">Vista previa Fisioterapia</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div class="bg-white rounded-lg p-2.5 border border-cyan-100">
+                  <span class="text-slate-500 block">Retención</span>
+                  <strong id="fisPrevRet" class="text-amber-700 font-bold text-sm">0,00 €</strong>
+                </div>
+                <div class="bg-white rounded-lg p-2.5 border border-cyan-100">
+                  <span class="text-slate-500 block">Cobras banco</span>
+                  <strong id="fisPrevBanco" class="text-cyan-800 font-bold text-sm">0,00 €</strong>
+                </div>
+                <div class="bg-white rounded-lg p-2.5 border border-cyan-100">
+                  <span class="text-slate-500 block">IRPF est. (20%)</span>
+                  <strong id="fisPrevIrpf" class="text-slate-800 font-bold text-sm">0,00 €</strong>
+                </div>
+                <div class="bg-white rounded-lg p-2.5 border border-cyan-100">
+                  <span class="text-slate-500 block">NETO FISIO</span>
+                  <strong id="fisPrevNeto" class="text-emerald-700 font-extrabold text-sm">0,00 €</strong>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-cyan-700 hover:bg-cyan-800 transition cursor-pointer">
+              Guardar cobro Fisioterapia
+            </button>
+          </form>
+        </div>
+
+        <!-- Alta Gasto Fisio -->
+        <div class="card-panel p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">➖ Nuevo gasto Fisioterapia</h2>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Gasto Fisio</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyPresetFisioGasto('Porcentaje / canon clínica', 'Clínica', 300.00, 'sin_iva')" class="pill-btn">🏥 Clínica 300 €</button>
+            <button type="button" onclick="applyPresetFisioGasto('Material fisioterapia / vendajes', 'Material Fisio', 150.00, 'sin_iva')" class="pill-btn">🩹 Material Fisio 150 €</button>
+            <button type="button" onclick="applyPresetFisioGasto('Colegiación / formación fisio', 'Colegio / Formación', 85.00, 'sin_iva')" class="pill-btn">🎓 Colegio / Curso 85 €</button>
+          </div>
+
+          <form onsubmit="addFisioGasto(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="fisGasFecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+                <input id="fisGasFecha" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-cyan-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="fisGasImporte" class="block text-xs font-bold text-slate-600 mb-1">Importe (€)</label>
+                <input id="fisGasImporte" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-cyan-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="fisGasModoIva" class="block text-xs font-bold text-slate-600 mb-1">IVA</label>
+                <select id="fisGasModoIva" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-cyan-600 focus:outline-none">
+                  <option value="sin_iva">Sin IVA</option>
+                  <option value="base_mas_iva">Base + IVA</option>
+                  <option value="total_iva_inc">Total IVA inc.</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="fisGasConcepto" class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
+                <input id="fisGasConcepto" type="text" required placeholder="Ej. Vendajes / Comisión clínica" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-cyan-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="fisGasCat" class="block text-xs font-bold text-slate-600 mb-1">Categoría</label>
+                <input id="fisGasCat" type="text" required placeholder="Ej. Material Fisio / Clínica" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-cyan-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 transition cursor-pointer">
+              Guardar gasto Fisioterapia
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Listas Editables y Eliminables de Fisioterapia -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card-panel p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">🩺 Cobros Fisioterapia (<span id="fisIngCount">0</span>)</h3>
+            <span id="fisIngTotalBadge" class="text-xs font-bold text-emerald-700 tabular-nums">0,00 €</span>
+          </div>
+          <div id="listaFisioIngresos" class="space-y-2.5"></div>
+        </div>
+
+        <div class="card-panel p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">🧾 Gastos Fisioterapia (<span id="fisGasCount">0</span>)</h3>
+            <span id="fisGasTotalBadge" class="text-xs font-bold text-rose-700 tabular-nums">0,00 €</span>
+          </div>
+          <div id="listaFisioGastos" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Modelo IVA / IRPF específico de Fisioterapia -->
+      <div class="card-panel p-5 sm:p-6 border-cyan-200 bg-cyan-50/30">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cyan-100">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span>🧾</span> IVA / IRPF Fisioterapia (Modelo propio Fisio)
+          </h2>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-900">Modelo Fisio</span>
+        </div>
+        <div id="fisio-fiscal-box" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3 text-xs tabular-nums"></div>
+      </div>
+
+      <!-- Simulador de Objetivo Neto e Impuestos de Fisioterapia -->
+      <div class="card-panel p-5 sm:p-6">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+          <span>🎯</span> Simulador Fisioterapia: Neto y Pago de Impuestos
+        </h2>
+
+        <label for="simFisNetoDeseado" class="block text-xs font-bold text-slate-600 mb-1">Neto mensual deseado en Fisioterapia (€)</label>
+        <input id="simFisNetoDeseado" type="number" step="50" min="0" value="1500" oninput="renderSimuladorFisio()"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold focus:ring-2 focus:ring-cyan-600 focus:outline-none mb-3" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div>
+            <label for="simFisGastosMes" class="block text-xs font-bold text-slate-600 mb-1">Gastos fijos mes Fisioterapia (€)</label>
+            <input id="simFisGastosMes" type="number" step="0.01" min="0" value="300.00" oninput="renderSimuladorFisio()"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-cyan-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="simFisRetMedia" class="block text-xs font-bold text-slate-600 mb-1">% Retención media Fisioterapia</label>
+            <input id="simFisRetMedia" type="number" step="1" min="0" max="50" value="15" oninput="renderSimuladorFisio()"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-cyan-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-cyan-50 border border-cyan-200 p-4 space-y-2 text-xs sm:text-sm tabular-nums">
+          <div class="flex justify-between items-center">
+            <span class="text-slate-700 font-medium">Facturación bruta mes Fisioterapia</span>
+            <strong id="simFisFactMes" class="text-base font-extrabold text-cyan-950">0,00 €</strong>
+          </div>
+          <div class="flex justify-between items-center border-t border-dashed border-cyan-200 pt-2">
+            <span class="text-slate-700 font-medium">Facturación bruta semana Fisioterapia</span>
+            <strong id="simFisFactSem" class="font-bold text-cyan-950">0,00 €</strong>
+          </div>
+          <div class="flex justify-between items-center border-t border-dashed border-cyan-200 pt-2">
+            <span class="text-slate-700 font-medium">Cobro banco mes Fisioterapia</span>
+            <strong id="simFisBancoMes" class="font-bold text-teal-800">0,00 €</strong>
+          </div>
+          <div class="flex justify-between items-center border-t border-dashed border-cyan-200 pt-2">
+            <span class="text-slate-700 font-medium">Pago trimestral estimado Mod. 130 (IRPF)</span>
+            <strong id="simFisMod130Trim" class="font-bold text-amber-800">0,00 €</strong>
+          </div>
+          <div class="flex justify-between items-center border-t border-dashed border-cyan-200 pt-2">
+            <span class="text-slate-700 font-medium">Pago trimestral estimado Mod. 303 (IVA)</span>
+            <strong id="simFisMod303Trim" class="font-bold text-sky-800">0,00 €</strong>
+          </div>
+          <div class="flex justify-between items-center border-t border-dashed border-cyan-200 pt-2">
+            <span class="text-slate-700 font-medium">Pago impuestos total estimado (IRPF + IVA trim.)</span>
+            <strong id="simFisImpuestosTotalTrim" class="font-extrabold text-rose-800">0,00 €</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4) DIARIO Y DEUDAS (Registro Diario etiquetado por ámbito + Deudas ampliables/abonables/editables/eliminables) -->
+    <section id="view-diario_deudas" class="app-view hidden space-y-5">
+      <div class="card-panel p-4 bg-slate-50 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">💳 Ámbito Control General · Registro Diario y Deudas Pendientes</span>
+          <p class="text-xs text-slate-500 mt-0.5">Selecciona el ámbito (General, Entrenos o Fisio) en cada movimiento diario y gestiona aumentos o abonos en deudas.</p>
+        </div>
+      </div>
+
+      <!-- Nuevo Movimiento Diario -->
+      <div class="card-panel p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">➕ Nuevo Movimiento Diario</h2>
+          <span class="text-xs text-slate-500">Etiquetado claro: General, 🏋️ Entrenos o 🩺 Fisio</span>
+        </div>
+        <form onsubmit="addDiario(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end">
+          <div>
+            <label for="d-fecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+            <input id="d-fecha" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="d-ambito" class="block text-xs font-bold text-slate-600 mb-1">Ámbito</label>
+            <select id="d-ambito" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="general">General</option>
+              <option value="entrenos">🏋️ Entrenos</option>
+              <option value="fisio">🩺 Fisio</option>
+            </select>
+          </div>
+          <div>
+            <label for="d-tipo" class="block text-xs font-bold text-slate-600 mb-1">Tipo</label>
+            <select id="d-tipo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="gasto">Gasto (-)</option>
+              <option value="ingreso">Ingreso (+)</option>
+            </select>
+          </div>
+          <div>
+            <label for="d-cat" class="block text-xs font-bold text-slate-600 mb-1">Categoría</label>
+            <select id="d-cat" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Comida / Supermercado">Comida / Supermercado</option>
+              <option value="Extras / Ocio">Extras / Ocio</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Casa / Servicios">Casa / Servicios</option>
+              <option value="Entrenos">Entrenos</option>
+              <option value="Fisioterapia">Fisioterapia</option>
+              <option value="Pago Deuda">Pago Deuda</option>
+              <option value="Ampliación Deuda / Préstamo">Ampliación Deuda / Préstamo</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          <div>
+            <label for="d-desc" class="block text-xs font-bold text-slate-600 mb-1">Descripción</label>
+            <input id="d-desc" type="text" required placeholder="Ej. Mercadona, Vendaje..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="d-monto" class="block text-xs font-bold text-slate-600 mb-1">Monto (€)</label>
+            <input id="d-monto" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 transition cursor-pointer">
+              Guardar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Historial Diario -->
+      <div class="card-panel overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">📋 Registro Diario</h2>
+            <p id="diario-resumen" class="text-xs text-slate-500 mt-0.5 tabular-nums"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="filtro-diario-ambito" onchange="renderDiario()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-teal-600 focus:outline-none cursor-pointer">
+              <option value="TODOS">Todos los ámbitos</option>
+              <option value="general">General</option>
+              <option value="entrenos">🏋️ Entrenos</option>
+              <option value="fisio">🩺 Fisio</option>
+            </select>
+            <select id="filtro-diario-mes" onchange="renderDiario()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-teal-600 focus:outline-none cursor-pointer">
+              <option value="TODOS">Todos los meses</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm tabular-nums">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
+                <th class="py-3 px-3 font-bold">Fecha</th>
+                <th class="py-3 px-3 font-bold">Ámbito</th>
+                <th class="py-3 px-3 font-bold">Tipo</th>
+                <th class="py-3 px-3 font-bold">Categoría</th>
+                <th class="py-3 px-3 font-bold">Descripción</th>
+                <th class="py-3 px-3 font-bold text-right">Monto (€)</th>
+                <th class="py-3 px-3 font-bold text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-diario-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Deudas Pendientes (Deuda FFA, Deuda Olivia, Préstamo Casa + nuevas) -->
+      <div class="card-panel p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span>💳</span> Deudas Pendientes
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Aumenta por préstamo/ampliación (<strong>+ Ampliar</strong>), reduce por abono (<strong>+ Abonar</strong>), edita cualquier campo (<strong>✎</strong>) o elimina (<strong>✕</strong>).
+            </p>
+          </div>
+          <div id="deudas-mini-kpis" class="flex flex-wrap gap-2 text-xs tabular-nums"></div>
+        </div>
+
+        <form onsubmit="addDeuda(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div>
+            <label for="deu-nombre" class="block text-xs font-bold text-slate-600 mb-1">Acreedor</label>
+            <input id="deu-nombre" type="text" required placeholder="Ej. Deuda FFA" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="deu-concepto" class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
+            <input id="deu-concepto" type="text" required placeholder="Ej. Préstamo o cuota" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="deu-total" class="block text-xs font-bold text-slate-600 mb-1">Total Deuda (€)</label>
+            <input id="deu-total" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="deu-pagado" class="block text-xs font-bold text-slate-600 mb-1">Abonado (€)</label>
+            <input id="deu-pagado" type="number" step="0.01" min="0" value="0" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="deu-fecha" class="block text-xs font-bold text-slate-600 mb-1">Vencimiento</label>
+            <input id="deu-fecha" type="date" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <button type="submit" class="w-full py-2 px-3 rounded-xl text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 transition cursor-pointer">
+              + Nueva Deuda
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm tabular-nums">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">Acreedor</th>
+                <th class="py-2.5 px-3 font-bold">Concepto</th>
+                <th class="py-2.5 px-3 font-bold text-right">Total</th>
+                <th class="py-2.5 px-3 font-bold text-right">Abonado</th>
+                <th class="py-2.5 px-3 font-bold text-right">Pendiente</th>
+                <th class="py-2.5 px-3 font-bold min-w-[115px]">Progreso</th>
+                <th class="py-2.5 px-3 font-bold text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-deudas-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5) IVA / IRPF GENERAL (Trimestres 1T–4T, Mod. 303 + Mod. 130, 5%/10%, Mod. 130 pagado, Mes y Semana ISO, Tablas Mensual/Semanal y Simulador General) -->
+    <section id="view-iva_fiscal" class="app-view hidden space-y-5">
+      <div class="card-panel hero-net p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">Neto real en tu bolsillo (2027)</span>
+          <div class="flex items-center gap-2">
+            <label for="resumenPeriodo" class="text-xs text-emerald-100 font-semibold">Periodo:</label>
+            <select id="resumenPeriodo" onchange="renderAll()"
+              class="rounded-full bg-white text-slate-900 font-bold text-xs px-3.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-300 cursor-pointer">
+              <option value="anio">Año 2027</option>
+              <option value="trimestre">Trimestre seleccionado</option>
+              <option value="mes">Mes seleccionado</option>
+              <option value="semana">Semana seleccionada</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="heroNeto" class="text-3xl sm:text-4xl font-extrabold mt-2 tabular-nums">0,00 €</div>
+        <p id="heroSub" class="text-xs sm:text-sm text-emerald-100/90 mt-1">
+          Ingresos menos gastos e IRPF estimado
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4 tabular-nums">
+          <div class="rounded-xl bg-white/15 p-3">
+            <span class="text-[11px] uppercase tracking-wider text-emerald-100 block">Facturado / Ingresos</span>
+            <strong id="heroBase" class="text-base sm:text-lg font-extrabold block mt-0.5">0,00 €</strong>
+          </div>
+          <div class="rounded-xl bg-white/15 p-3">
+            <span class="text-[11px] uppercase tracking-wider text-emerald-100 block">Cobrado Banco</span>
+            <strong id="heroCobrado" class="text-base sm:text-lg font-extrabold block mt-0.5">0,00 €</strong>
+          </div>
+          <div class="rounded-xl bg-white/15 p-3">
+            <span class="text-[11px] uppercase tracking-wider text-emerald-100 block">Gastos</span>
+            <strong id="heroGastos" class="text-base sm:text-lg font-extrabold block mt-0.5">0,00 €</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trimestre + Mod. 303 IVA + Mod. 130 IRPF -->
+      <div class="card-panel p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span>🧾</span> IVA (Mod. 303) e IRPF (Mod. 130)
+            </h2>
+            <select id="selTrimestre" onchange="renderAll()"
+              class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-teal-600 focus:outline-none cursor-pointer">
+              <option value="1">1T (Ene–Mar)</option>
+              <option value="2">2T (Abr–Jun)</option>
+              <option value="3">3T (Jul–Sep)</option>
+              <option value="4">4T (Oct–Dic)</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnDificil5" type="button" onclick="setDificil(0.05)" class="pill-btn active">5% (T1–T3)</button>
+            <button id="btnDificil10" type="button" onclick="setDificil(0.10)" class="pill-btn">10% (T4)</button>
+          </div>
+        </div>
+
+        <!-- Bloque Modelo 303 IVA -->
+        <div class="mt-3 rounded-xl bg-sky-50/70 border border-sky-200 p-3.5 text-xs sm:text-sm tabular-nums">
+          <div class="font-extrabold text-sky-950 mb-1.5">🔵 Modelo 303 · IVA Trimestral</div>
+          <div class="py-1.5 flex justify-between items-center border-b border-dashed border-sky-200">
+            <span class="text-slate-700">IVA repercutido (trimestre)</span>
+            <strong id="m303RepTrim" class="text-sky-900 font-bold">0,00 €</strong>
+          </div>
+          <div class="py-1.5 flex justify-between items-center border-b border-dashed border-sky-200">
+            <span class="text-slate-700">IVA soportado deducible (trimestre)</span>
+            <strong id="m303SopTrim" class="text-sky-900 font-bold">0,00 €</strong>
+          </div>
+          <div class="py-1.5 flex justify-between items-center font-extrabold text-sky-950">
+            <span>A INGRESAR MOD. 303 (TRIMESTRE)</span>
+            <span id="m303PagarTrim">0,00 €</span>
+          </div>
+          <div class="pt-1 flex justify-between items-center text-xs text-sky-800">
+            <span>IVA acumulado año (a liquidar)</span>
+            <strong id="m303Anual">0,00 €</strong>
+          </div>
+        </div>
+
+        <!-- Bloque Modelo 130 IRPF -->
+        <div class="divide-y divide-dashed divide-slate-200 text-xs sm:text-sm tabular-nums mt-3">
+          <div class="py-2.5 flex justify-between items-center">
+            <span class="text-slate-600">Ingresos acumulados año</span>
+            <strong id="m130Ing" class="text-slate-900 font-bold">0,00 €</strong>
+          </div>
+          <div class="py-2.5 flex justify-between items-center">
+            <span class="text-slate-600">Gastos acumulados año</span>
+            <strong id="m130Gas" class="text-slate-900 font-bold">0,00 €</strong>
+          </div>
+          <div class="py-2.5 flex justify-between items-center">
+            <span class="text-slate-600">Beneficio bruto</span>
+            <strong id="m130Ben" class="text-slate-900 font-bold">0,00 €</strong>
+          </div>
+          <div class="py-2.5 flex justify-between items-center">
+            <span id="m130DifLabel" class="text-slate-600">Difícil justificación (5%)</span>
+            <strong id="m130Dif" class="text-amber-700 font-bold">0,00 €</strong>
+          </div>
+          <div class="py-2.5 flex justify-between items-center">
+            <span class="text-slate-700 font-semibold">Rendimiento neto 130</span>
+            <strong id="m130Ren" class="text-slate-900 font-extrabold">0,00 €</strong>
+          </div>
+          <div class="py-2.5 flex justify-between items-center">
+            <span class="text-slate-700 font-semibold">20% para el 130</span>
+            <strong id="m130Cuota" class="text-slate-900 font-extrabold">0,00 €</strong>
+          </div>
+          <div class="py-2.5 flex justify-between items-center">
+            <span class="text-slate-600">Retenciones ya soportadas</span>
+            <strong id="m130Ret" class="text-emerald-700 font-bold">0,00 €</strong>
+          </div>
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <label for="m130PagadoInput" class="text-slate-600 font-semibold m-0">130 ya pagado este año (€)</label>
+            <input id="m130PagadoInput" type="number" step="0.01" min="0" value="0" oninput="updatePagado130(this.value)"
+              class="w-32 text-right rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="mt-3 space-y-2 tabular-nums">
+          <div class="rounded-xl bg-amber-100 text-amber-900 px-3.5 py-2.5 flex justify-between items-center font-extrabold text-sm sm:text-base">
+            <span>LO QUE PAGAS MOD. 130 ESTE TRIMESTRE</span>
+            <span id="m130Pagar">0,00 €</span>
+          </div>
+          <div class="py-1.5 flex justify-between items-center text-xs sm:text-sm">
+            <span class="text-slate-600">Reserva fiscal total trimestre (Mod. 303 + Mod. 130)</span>
+            <strong id="totalTrimestreImpuestos" class="text-rose-800 font-extrabold">0,00 €</strong>
+          </div>
+          <div class="py-1.5 flex justify-between items-center text-xs sm:text-sm">
+            <span class="text-slate-600">Apartar al mes (÷3)</span>
+            <strong id="m130ApartarMes" class="text-slate-900 font-bold">0,00 €</strong>
+          </div>
+          <div class="rounded-xl bg-emerald-100 text-emerald-900 px-3.5 py-2.5 flex justify-between items-center font-extrabold text-sm sm:text-base">
+            <span>NETO FINAL ANUAL</span>
+            <span id="m130NetoFinal">0,00 €</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mes y Semana ISO -->
+      <div class="card-panel p-5 sm:p-6">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+          <span>📅</span> Mes y Semana (2027)
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <div>
+            <label for="selMes" class="block text-xs font-bold text-slate-600 mb-1">Mes</label>
+            <select id="selMes" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-teal-600 focus:outline-none cursor-pointer"></select>
+          </div>
+          <div>
+            <label for="selSemana" class="block text-xs font-bold text-slate-600 mb-1">Semana ISO (1–52)</label>
+            <select id="selSemana" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-teal-600 focus:outline-none cursor-pointer"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 tabular-nums">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <span class="text-xs font-semibold text-slate-500 block">Neto real mes</span>
+            <strong id="statMesNeto" class="text-xl font-extrabold text-emerald-700 block mt-0.5">0,00 €</strong>
+            <span id="statMesDetalle" class="text-xs text-slate-500 block mt-0.5">Ing 0,00 € · Gas 0,00 €</span>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <span class="text-xs font-semibold text-slate-500 block">Neto real semana</span>
+            <strong id="statSemNeto" class="text-xl font-extrabold text-emerald-700 block mt-0.5">0,00 €</strong>
+            <span id="statSemDetalle" class="text-xs text-slate-500 block mt-0.5">Ing 0,00 € · Gas 0,00 €</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resúmenes Mensual y Semanal -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card-panel p-4 sm:p-5">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3">📆 Resumen Mensual 2027</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs tabular-nums">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                  <th class="py-2 px-2 font-bold">Mes</th>
+                  <th class="py-2 px-2 font-bold text-right">Ing.</th>
+                  <th class="py-2 px-2 font-bold text-right">Ret.</th>
+                  <th class="py-2 px-2 font-bold text-right">Gastos</th>
+                  <th class="py-2 px-2 font-bold text-right">Neto Real</th>
+                </tr>
+              </thead>
+              <tbody id="tablaMensualBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-panel p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🗓️ Resumen Semanal 2027</h3>
+            <button type="button" onclick="toggleTodasSemanas()" class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer">
+              Ver todas / activas
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs tabular-nums">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                  <th class="py-2 px-2 font-bold">Semana</th>
+                  <th class="py-2 px-2 font-bold text-right">Ing.</th>
+                  <th class="py-2 px-2 font-bold text-right">Ret.</th>
+                  <th class="py-2 px-2 font-bold text-right">Gastos</th>
+                  <th class="py-2 px-2 font-bold text-right">Neto Real</th>
+                </tr>
+              </thead>
+              <tbody id="tablaSemanalBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESPALDO (APP .HTML, JSON, COPIAR/PEGAR, SUBIR ARCHIVO, RESTAURAR ORIGINAL) -->
+    <section id="view-respaldo" class="app-view hidden space-y-5">
+      <div class="card-panel p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span>📲</span> Acceso directo, Respaldo JSON y Restauración
+          </h2>
+          <button type="button" onclick="confirmRestaurarExcel()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
+            🔄 Restaurar Datos Originales
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600">
+          Guarda este archivo <strong>.html</strong> en tu teléfono y ábrelo con Chrome o Safari. Desde el menú del navegador puedes pulsar <strong>"Añadir a pantalla de inicio"</strong> para usarlo como una app.
+        </p>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="downloadHtmlApp()" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 transition cursor-pointer">
+            ⬇️ Descargar App (.html)
+          </button>
+          <button type="button" onclick="exportJsonFile()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer">
+            💾 Descargar copia .JSON
+          </button>
+          <button type="button" onclick="document.getElementById('importJsonInput').click()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer">
+            📂 Subir .JSON
+          </button>
+          <input id="importJsonInput" type="file" accept=".json,application/json" onchange="importJsonFile(event)" class="hidden" />
+          <button type="button" onclick="copyJsonToBox()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer">
+            📋 Ver/Copiar JSON
+          </button>
+        </div>
+
+        <div>
+          <label for="jsonBox" class="block text-xs font-bold text-slate-600 mb-1">Respaldo JSON (copiar o pegar)</label>
+          <textarea id="jsonBox" rows="6" placeholder="Aquí puedes copiar o pegar tu respaldo JSON..."
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-800 focus:bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none"></textarea>
+        </div>
+
+        <button type="button" onclick="importJsonFromBox()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer">
+          🔄 Restaurar desde JSON
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barra de Navegación Inferior (5 secciones bien definidas sin mezclar) -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button type="button" class="nav-btn active" data-tab="mensual_anual" onclick="switchView('mensual_anual')">
+      <span class="ico">🗓️</span><span>General</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="entrenos" onclick="switchView('entrenos')">
+      <span class="ico">🏋️</span><span>Entrenos</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="fisio" onclick="switchView('fisio')">
+      <span class="ico">🩺</span><span>Fisio</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="diario_deudas" onclick="switchView('diario_deudas')">
+      <span class="ico">💳</span><span>Diario/Deudas</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="iva_fiscal" onclick="switchView('iva_fiscal')">
+      <span class="ico">🧾</span><span>IVA / IRPF</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast-msg"></div>
+
+  <script>
+    const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const STORAGE_KEY = 'control_financiero_completo_recompuesto_v1';
+
+    // Datos iniciales del Excel (sin ingresos online/presenciales) + Entrenos + Fisio + Diario + Deudas
+    const EXCEL_BASE_DATA = {
+      ivaMode: 'sin_iva', // 'sin_iva' | 'con_iva'
+      ivaPct: 21,
+      dificilPct: 0.05,
+      selectedTrimestre: 1,
+      pagado130: 0,
+      selectedMes: 0,
+      selectedSemana: 2,
+      showAllWeeks: false,
+      sim: {
+        netoDeseado: 2000,
+        gastosMes: 717.65,
+        retMedia: 15,
+        fisNetoDeseado: 1500,
+        fisGastosMes: 300.00,
+        fisRetMedia: 15
+      },
+      gastos: {
+        "Enero": {"fijos": {"Casa": 300, "Prestamo Casa": 368, "Transporte": 43, "Deuda FFA": 123, "Deuda Olivia": 0, "Olivia": 100, "Alimentacion": 200, "Envio Venezuela": 250, "Betsy": 60, "Telefono": 0, "Laboral": 0}, "comida": 209, "extras": 153},
+        "Febrero": {"fijos": {"Casa": 350, "Prestamo Casa": 368, "Transporte": 43, "Deuda FFA": 0, "Deuda Olivia": 100, "Olivia": 100, "Alimentacion": 200, "Envio Venezuela": 250, "Betsy": 60, "Telefono": 20, "Laboral": 0}, "comida": 160, "extras": 179},
+        "Marzo": {"fijos": {"Casa": 350, "Prestamo Casa": 368, "Transporte": 43, "Deuda FFA": 0, "Deuda Olivia": 0, "Olivia": 0, "Alimentacion": 200, "Envio Venezuela": 250, "Betsy": 50, "Telefono": 20, "Laboral": 0}, "comida": 0, "extras": 0},
+        "Abril": {"fijos": {"Casa": 350, "Prestamo Casa": 368, "Transporte": 0, "Deuda FFA": 0, "Deuda Olivia": 100, "Olivia": 0, "Alimentacion": 200, "Envio Venezuela": 250, "Betsy": 0, "Telefono": 20, "Laboral": 0}, "comida": 0, "extras": 0},
+        "Mayo": {"fijos": {"Casa": 350, "Prestamo Casa": 368, "Transporte": 43, "Deuda FFA": 0, "Deuda Olivia": 0, "Olivia": 0, "Alimentacion": 200, "Envio Venezuela": 250, "Betsy": 0, "Telefono": 20, "Laboral": 0}, "comida": 0, "extras": 0},
+        "Junio": {"fijos": {"Casa": 350, "Prestamo Casa": 368, "Transporte": 43, "Deuda FFA": 123, "Deuda Olivia": 100, "Olivia": 100, "Alimentacion": 200, "Envio Venezuela": 250, "Betsy": 0, "Telefono": 20, "Laboral": 0}, "comida": 0, "extras": 0},
+        "Julio": {"fijos": {"Casa": 350, "Prestamo Casa": 368, "Transporte": 43, "Deuda FFA": 0, "Deuda Olivia": 0, "Olivia": 0, "Alimentacion": 200, "Envio Venezuela": 200, "Betsy": 0, "Telefono": 0, "Laboral": 0}, "comida": 0, "extras": 0},
+        "Agosto": {"fijos": {"Casa": 234, "Prestamo Casa": 368, "Transporte": 0, "Deuda FFA": 0, "Deuda Olivia": 0, "Olivia": 0, "Alimentacion": 200, "Envio Venezuela": 0, "Betsy": 0, "Telefono": 10, "Laboral": 0}, "comida": 0, "extras": 0},
+        "Septiembre": {"fijos": {"Casa": 234, "Prestamo Casa": 368, "Transporte": 43, "Deuda FFA": 0, "Deuda Olivia": 0, "Olivia": 0, "Alimentacion": 200, "Envio Venezuela": 0, "Betsy": 0, "Telefono": 20, "Laboral": 0}, "comida": 0, "extras": 0},
+        "Octubre": {"fijos": {"Casa": 234, "Prestamo Casa": 368, "Transporte": 43, "Deuda FFA": 0, "Deuda Olivia": 0, "Olivia": 0, "Alimentacion": 200, "Envio Venezuela": 150, "Betsy": 0, "Telefono": 20, "Laboral": 0}, "comida": 0, "extras": 0},
+        "Noviembre": {"fijos": {"Casa": 300, "Prestamo Casa": 368, "Transporte": 43, "Deuda FFA": 0, "Deuda Olivia": 0, "Olivia": 0, "Alimentacion": 200, "Envio Venezuela": 250, "Betsy": 0, "Telefono": 0, "Laboral": 0}, "comida": 0, "extras": 0},
+        "Diciembre": {"fijos": {"Casa": 0, "Prestamo Casa": 0, "Transporte": 0, "Deuda FFA": 0, "Deuda Olivia": 0, "Olivia": 0, "Alimentacion": 0, "Envio Venezuela": 0, "Betsy": 0, "Telefono": 0, "Laboral": 0}, "comida": 0, "extras": 0}
+      },
+      diario: [
+        { id: 1, fecha: "2027-01-15", ambito: "general", tipo: "gasto", cat: "Comida / Supermercado", desc: "Mercadona (Enero)", monto: 138, historical: true },
+        { id: 2, fecha: "2027-01-20", ambito: "general", tipo: "gasto", cat: "Comida / Supermercado", desc: "Dia (Enero)", monto: 71, historical: true },
+        { id: 3, fecha: "2027-01-22", ambito: "general", tipo: "gasto", cat: "Extras / Ocio", desc: "Restaurantes + Rodillas + Otros", monto: 153, historical: true },
+        { id: 4, fecha: "2027-02-14", ambito: "general", tipo: "gasto", cat: "Comida / Supermercado", desc: "Mercadona + Dia (Febrero)", monto: 160, historical: true }
+      ],
+      deudas: [
+        { id: 1, nombre: "Deuda FFA", concepto: "Cuotas registradas en control mensual (Ene/Jun)", total: 615, pagado: 246, fecha: "" },
+        { id: 2, nombre: "Deuda Olivia", concepto: "Pagos registrados en control mensual (Feb/Abr/Jun)", total: 500, pagado: 300, fecha: "" },
+        { id: 3, nombre: "Préstamo Casa", concepto: "Cuota mensual fija de 368 € (11 meses abonados)", total: 4416, pagado: 4048, fecha: "2027-12-31" }
+      ],
+      entrenosIngresos: [
+        { id: 101, fecha: "2027-01-15", cliente: "Alumno Entreno 1-a-1", tipo: "Particular", concepto: "Sesiones entrenamiento personal", base: 1000, retPct: 0.00, modoIva: "sin_iva" }
+      ],
+      entrenosGastos: [
+        { id: 201, fecha: "2027-01-31", concepto: "Cuota RETA autónomos", categoria: "Seguridad Social", importe: 267.65, modoIva: "sin_iva" },
+        { id: 202, fecha: "2027-01-05", concepto: "Material entrenamiento", categoria: "Material PT", importe: 150.00, modoIva: "sin_iva" }
+      ],
+      fisioIngresos: [
+        { id: 301, fecha: "2027-01-20", cliente: "Fisioterapia Enero", tipo: "Particular", concepto: "Sesión fisioterapia enero", base: 60, retPct: 0.00, modoIva: "sin_iva" },
+        { id: 302, fecha: "2027-04-18", cliente: "Fisioterapia Abril", tipo: "Particular", concepto: "Sesión fisioterapia abril", base: 100, retPct: 0.00, modoIva: "sin_iva" },
+        { id: 303, fecha: "2027-05-18", cliente: "Fisioterapia Mayo", tipo: "Particular", concepto: "Sesión fisioterapia mayo", base: 50, retPct: 0.00, modoIva: "sin_iva" },
+        { id: 304, fecha: "2027-11-18", cliente: "Fisioterapia Noviembre", tipo: "Particular", concepto: "Sesión fisioterapia noviembre", base: 50, retPct: 0.00, modoIva: "sin_iva" }
+      ],
+      fisioGastos: [
+        { id: 401, fecha: "2027-01-15", concepto: "Comisión / material clínica fisio", categoria: "Clínica", importe: 300.00, modoIva: "sin_iva" }
+      ]
+    };
+
+    let state = cloneOriginal();
+
+    function cloneOriginal() {
+      return JSON.parse(JSON.stringify(EXCEL_BASE_DATA));
+    }
+
+    function normalizeState(raw) {
+      const base = cloneOriginal();
+      if (!raw || typeof raw !== 'object') return base;
+
+      base.ivaMode = raw.ivaMode === 'con_iva' ? 'con_iva' : 'sin_iva';
+      const pct = parseFloat(raw.ivaPct);
+      base.ivaPct = (!isNaN(pct) && pct >= 0 && pct <= 100) ? pct : 21;
+      base.dificilPct = Number(raw.dificilPct) === 0.10 ? 0.10 : 0.05;
+      const trim = parseInt(raw.selectedTrimestre, 10);
+      base.selectedTrimestre = [1, 2, 3, 4].includes(trim) ? trim : 1;
+      base.pagado130 = Math.max(0, Number(raw.pagado130 || 0));
+      base.selectedMes = Math.min(11, Math.max(0, parseInt(raw.selectedMes ?? 0, 10) || 0));
+      base.selectedSemana = Math.min(52, Math.max(1, parseInt(raw.selectedSemana ?? 2, 10) || 2));
+      base.showAllWeeks = Boolean(raw.showAllWeeks);
+
+      if (raw.sim && typeof raw.sim === 'object') {
+        base.sim = {
+          netoDeseado: Number(raw.sim.netoDeseado ?? 2000),
+          gastosMes: Number(raw.sim.gastosMes ?? 717.65),
+          retMedia: Number(raw.sim.retMedia ?? 15),
+          fisNetoDeseado: Number(raw.sim.fisNetoDeseado ?? 1500),
+          fisGastosMes: Number(raw.sim.fisGastosMes ?? 300.00),
+          fisRetMedia: Number(raw.sim.fisRetMedia ?? 15)
+        };
+      }
+
+      MESES.forEach(m => {
+        if (raw.gastos && raw.gastos[m]) {
+          base.gastos[m].fijos = Object.assign({}, raw.gastos[m].fijos || {});
+          base.gastos[m].comida = Number(raw.gastos[m].comida || 0);
+          base.gastos[m].extras = Number(raw.gastos[m].extras || 0);
+        }
+      });
+
+      if (Array.isArray(raw.diario)) {
+        base.diario = raw.diario.map((d, i) => ({
+          id: d.id || (Date.now() + i),
+          fecha: d.fecha || '2027-01-15',
+          ambito: ['general', 'entrenos', 'fisio'].includes(d.ambito) ? d.ambito : 'general',
+          tipo: d.tipo === 'ingreso' ? 'ingreso' : 'gasto',
+          cat: d.cat || 'Otros',
+          desc: d.desc || '',
+          monto: Number(d.monto || 0),
+          historical: Boolean(d.historical)
+        }));
+      }
+
+      if (Array.isArray(raw.deudas)) {
+        base.deudas = raw.deudas.map((d, i) => ({
+          id: d.id || (Date.now() + 500 + i),
+          nombre: d.nombre || 'Deuda',
+          concepto: d.concepto || '',
+          total: Number(d.total || 0),
+          pagado: Number(d.pagado || 0),
+          fecha: d.fecha || ''
+        }));
+      }
+
+      if (Array.isArray(raw.entrenosIngresos)) {
+        base.entrenosIngresos = raw.entrenosIngresos.map((item, i) => ({
+          id: item.id || (Date.now() + 1000 + i),
+          fecha: item.fecha || '2027-01-15',
+          cliente: item.cliente || 'Cliente PT',
+          tipo: item.tipo || 'Particular',
+          concepto: item.concepto || 'Entrenamiento',
+          base: Number(item.base ?? item.importe ?? 0),
+          retPct: Number(item.retPct ?? 0),
+          modoIva: ['sin_iva', 'iva_incluido', 'mas_iva'].includes(item.modoIva) ? item.modoIva : 'sin_iva'
+        }));
+      }
+
+      if (Array.isArray(raw.entrenosGastos)) {
+        base.entrenosGastos = raw.entrenosGastos.map((g, i) => ({
+          id: g.id || (Date.now() + 2000 + i),
+          fecha: g.fecha || '2027-01-15',
+          concepto: g.concepto || 'Gasto PT',
+          categoria: g.categoria || 'Entrenos',
+          importe: Number(g.importe ?? g.base ?? 0),
+          modoIva: ['sin_iva', 'base_mas_iva', 'total_iva_inc'].includes(g.modoIva) ? g.modoIva : 'sin_iva'
+        }));
+      }
+
+      if (Array.isArray(raw.fisioIngresos)) {
+        base.fisioIngresos = raw.fisioIngresos.map((item, i) => ({
+          id: item.id || (Date.now() + 3000 + i),
+          fecha: item.fecha || '2027-01-15',
+          cliente: item.cliente || 'Paciente / Clínica',
+          tipo: item.tipo || 'Clínica',
+          concepto: item.concepto || 'Fisioterapia',
+          base: Number(item.base ?? item.importe ?? 0),
+          retPct: Number(item.retPct ?? 0),
+          modoIva: ['sin_iva', 'iva_incluido', 'mas_iva'].includes(item.modoIva) ? item.modoIva : 'sin_iva'
+        }));
+      }
+
+      if (Array.isArray(raw.fisioGastos)) {
+        base.fisioGastos = raw.fisioGastos.map((g, i) => ({
+          id: g.id || (Date.now() + 4000 + i),
+          fecha: g.fecha || '2027-01-15',
+          concepto: g.concepto || 'Gasto Fisio',
+          categoria: g.categoria || 'Fisioterapia',
+          importe: Number(g.importe ?? g.base ?? 0),
+          modoIva: ['sin_iva', 'base_mas_iva', 'total_iva_inc'].includes(g.modoIva) ? g.modoIva : 'sin_iva'
+        }));
+      }
+
+      return base;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = normalizeState(JSON.parse(raw));
+        }
+      } catch (e) {
+        console.error('Error cargando localStorage:', e);
+      }
+    }
+
+    function persistState(reason = 'Guardado automático') {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error guardando localStorage:', e);
+      }
+      const timeStr = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      const statusEl = document.getElementById('saveStatus');
+      if (statusEl) statusEl.textContent = `✅ ${reason} (${timeStr})`;
+    }
+
+    function fmtEur(n) {
+      return (Number(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2100);
+    }
+
+    function showModal({ title, desc, inputsHTML = '', confirmText = 'Confirmar', confirmClass = 'bg-teal-700 hover:bg-teal-800', onConfirm }) {
+      const modal = document.getElementById('app-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+
+      const inputsBox = document.getElementById('modal-inputs');
+      if (inputsHTML) {
+        inputsBox.innerHTML = inputsHTML;
+        inputsBox.classList.remove('hidden');
+      } else {
+        inputsBox.innerHTML = '';
+        inputsBox.classList.add('hidden');
+      }
+
+      const btnConfirm = document.getElementById('modal-confirm');
+      const btnCancel = document.getElementById('modal-cancel');
+      btnConfirm.textContent = confirmText;
+      btnConfirm.className = `px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white transition cursor-pointer ${confirmClass}`;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      btnCancel.onclick = close;
+      btnConfirm.onclick = () => {
+        const ok = onConfirm ? onConfirm() : true;
+        if (ok !== false) close();
+      };
+    }
+
+    function getMesFromFecha(fechaStr) {
+      const p = String(fechaStr || '2027-01-15').split('-');
+      const idx = parseInt(p[1], 10) - 1;
+      return MESES[idx] || 'Enero';
+    }
+
+    function getMesIndexFromFecha(fechaStr) {
+      const p = String(fechaStr || '2027-01-15').split('-').map(Number);
+      if (p.length < 2 || isNaN(p[1])) return 0;
+      return Math.min(11, Math.max(0, p[1] - 1));
+    }
+
+    function getQuarterFromMonthIndex(mIdx) {
+      return Math.floor(mIdx / 3) + 1; // 1..4
+    }
+
+    function getIsoWeek2027(dateStr) {
+      const p = String(dateStr || '2027-01-15').split('-').map(Number);
+      const d = new Date(Date.UTC(p[0] || 2027, (p[1] || 1) - 1, p[2] || 15));
+      if (isNaN(d.getTime())) return 1;
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const ys = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d - ys) / 86400000) + 1) / 7);
+    }
+
+    window.switchView = function(tabName) {
+      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+      const target = document.getElementById('view-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+
+      document.querySelectorAll('.top-tab-btn').forEach(b => {
+        const active = b.dataset.tab === tabName;
+        b.classList.toggle('border-teal-700', active);
+        b.classList.toggle('text-teal-800', active);
+        b.classList.toggle('font-bold', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('font-semibold', !active);
+      });
+    };
+
+    // --- OPCIÓN GLOBAL SIN IVA / CON IVA ---
+    window.setIvaMode = function(mode) {
+      state.ivaMode = mode === 'con_iva' ? 'con_iva' : 'sin_iva';
+      persistState(state.ivaMode === 'con_iva' ? `Modo Con IVA (${state.ivaPct}%)` : 'Modo Sin IVA');
+      updateEntrenoPreview();
+      updateFisioPreview();
+      renderAll();
+      showToast(state.ivaMode === 'con_iva' ? `Vista Con IVA (${state.ivaPct}%)` : 'Vista Sin IVA');
+    };
+
+    window.setIvaPct = function(val) {
+      const parsed = parseFloat(val);
+      state.ivaPct = (!isNaN(parsed) && parsed >= 0 && parsed <= 100) ? parsed : 21;
+      persistState(`IVA ${state.ivaPct}%`);
+      updateEntrenoPreview();
+      updateFisioPreview();
+      renderAll();
+    };
+
+    function syncIvaUI() {
+      const isConIva = state.ivaMode === 'con_iva';
+      const pct = Number(state.ivaPct ?? 21);
+
+      const hdrBtnSin = document.getElementById('hdrBtnSinIva');
+      const hdrBtnCon = document.getElementById('hdrBtnConIva');
+      const hdrPct = document.getElementById('hdrIvaPct');
+      const badge = document.getElementById('ivaModeSummaryBadge');
+
+      if (hdrBtnSin && hdrBtnCon) {
+        hdrBtnSin.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${!isConIva ? 'bg-teal-600 text-white shadow-sm' : 'text-teal-100/80 hover:text-white'}`;
+        hdrBtnCon.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${isConIva ? 'bg-teal-600 text-white shadow-sm' : 'text-teal-100/80 hover:text-white'}`;
+      }
+      if (hdrPct && document.activeElement !== hdrPct) hdrPct.value = pct;
+      if (badge) badge.textContent = isConIva ? `Modo: Con IVA (${pct}%)` : 'Modo: Sin IVA';
+    }
+
+    function calcIngresoBreakdown(item) {
+      const rawImporte = Math.max(0, Number(item.base || 0));
+      const rate = state.ivaMode === 'con_iva' ? (Number(state.ivaPct || 0) / 100) : 0;
+      const modo = item.modoIva || 'sin_iva';
+      const retPct = Number(item.retPct || 0);
+
+      let base = rawImporte;
+      let iva = 0;
+
+      if (rate > 0 && modo === 'iva_incluido') {
+        base = rawImporte / (1 + rate);
+        iva = rawImporte - base;
+      } else if (rate > 0 && modo === 'mas_iva') {
+        base = rawImporte;
+        iva = base * rate;
+      } else {
+        base = rawImporte;
+        iva = 0;
+      }
+
+      const retEur = base * retPct;
+      const cobradoBanco = base + iva - retEur;
+      const irpfEst = (base * (1 - state.dificilPct)) * 0.20;
+      const netoFactura = (state.ivaMode === 'con_iva' ? (base + iva) : base) - irpfEst;
+
+      return { base, iva, retEur, cobradoBanco, irpfEst, netoFactura };
+    }
+
+    function calcGastoBreakdown(g) {
+      const rawImporte = Math.max(0, Number(g.importe || 0));
+      const rate = state.ivaMode === 'con_iva' ? (Number(state.ivaPct || 0) / 100) : 0;
+      const modo = g.modoIva || 'sin_iva';
+
+      let base = rawImporte;
+      let iva = 0;
+
+      if (rate > 0 && modo === 'total_iva_inc') {
+        base = rawImporte / (1 + rate);
+        iva = rawImporte - base;
+      } else if (rate > 0 && modo === 'base_mas_iva') {
+        base = rawImporte;
+        iva = base * rate;
+      } else {
+        base = rawImporte;
+        iva = 0;
+      }
+
+      return { base, iva, total: base + iva };
+    }
+
+    // --- CÁLCULO MENSUAL, ENTRENOS, FISIO Y ANUAL ---
+    function getMonthMetrics(mIdx) {
+      const mes = MESES[mIdx];
+      const isConIva = state.ivaMode === 'con_iva';
+      const rate = isConIva ? (Number(state.ivaPct || 0) / 100) : 0;
+
+      const fijosBase = Object.values(state.gastos[mes].fijos).reduce((a, b) => a + Number(b || 0), 0);
+      const comidaExtrasBase = Number(state.gastos[mes].comida || 0) + Number(state.gastos[mes].extras || 0);
+
+      const diariosMes = state.diario.filter(d => !d.historical && getMesIndexFromFecha(d.fecha) === mIdx);
+      const diarioIngBase = diariosMes.filter(d => d.tipo === 'ingreso').reduce((a, d) => a + Number(d.monto || 0), 0);
+      const diarioGasBase = diariosMes.filter(d => d.tipo === 'gasto').reduce((a, d) => a + Number(d.monto || 0), 0);
+
+      const entIngMes = state.entrenosIngresos.filter(x => getMesIndexFromFecha(x.fecha) === mIdx);
+      const entGasMes = state.entrenosGastos.filter(x => getMesIndexFromFecha(x.fecha) === mIdx);
+      const fisIngMes = state.fisioIngresos.filter(x => getMesIndexFromFecha(x.fecha) === mIdx);
+      const fisGasMes = state.fisioGastos.filter(x => getMesIndexFromFecha(x.fecha) === mIdx);
+
+      const entIngBase = entIngMes.reduce((a, x) => a + calcIngresoBreakdown(x).base, 0);
+      const entIngIva = entIngMes.reduce((a, x) => a + calcIngresoBreakdown(x).iva, 0);
+      const entRet = entIngMes.reduce((a, x) => a + calcIngresoBreakdown(x).retEur, 0);
+      const entGasBase = entGasMes.reduce((a, g) => a + calcGastoBreakdown(g).base, 0);
+      const entGasIva = entGasMes.reduce((a, g) => a + calcGastoBreakdown(g).iva, 0);
+
+      const fisIngBase = fisIngMes.reduce((a, x) => a + calcIngresoBreakdown(x).base, 0);
+      const fisIngIva = fisIngMes.reduce((a, x) => a + calcIngresoBreakdown(x).iva, 0);
+      const fisRet = fisIngMes.reduce((a, x) => a + calcIngresoBreakdown(x).retEur, 0);
+      const fisGasBase = fisGasMes.reduce((a, g) => a + calcGastoBreakdown(g).base, 0);
+      const fisGasIva = fisGasMes.reduce((a, g) => a + calcGastoBreakdown(g).iva, 0);
+
+      const baseIng = diarioIngBase + entIngBase + fisIngBase;
+      const baseGas = fijosBase + comidaExtrasBase + diarioGasBase + entGasBase + fisGasBase;
+      const ret27 = entRet + fisRet;
+
+      const ivaRep = isConIva ? (diarioIngBase * rate + entIngIva + fisIngIva) : 0;
+      const ivaSop = isConIva ? ((fijosBase + comidaExtrasBase + diarioGasBase) * rate + entGasIva + fisGasIva) : 0;
+
+      const ingEntDisp = entIngMes.reduce((a, x) => {
+        const bk = calcIngresoBreakdown(x);
+        return a + (isConIva ? (bk.base + bk.iva) : bk.base);
+      }, 0);
+
+      const ingFisDisp = fisIngMes.reduce((a, x) => {
+        const bk = calcIngresoBreakdown(x);
+        return a + (isConIva ? (bk.base + bk.iva) : bk.base);
+      }, 0);
+
+      const diarioIngDisp = isConIva ? diarioIngBase * (1 + rate) : diarioIngBase;
+      const diarioGasDisp = isConIva ? diarioGasBase * (1 + rate) : diarioGasBase;
+
+      const gastosFijosDisp = isConIva ? fijosBase * (1 + rate) : fijosBase;
+      const comidaExtrasDisp = isConIva ? comidaExtrasBase * (1 + rate) : comidaExtrasBase;
+
+      const extraGas27Disp = entGasMes.reduce((a, g) => {
+        const bk = calcGastoBreakdown(g);
+        return a + (isConIva ? bk.total : bk.base);
+      }, 0) + fisGasMes.reduce((a, g) => {
+        const bk = calcGastoBreakdown(g);
+        return a + (isConIva ? bk.total : bk.base);
+      }, 0);
+
+      const totalIngresosDisp = diarioIngDisp + ingEntDisp + ingFisDisp;
+      const totalGastosDisp = gastosFijosDisp + comidaExtrasDisp + diarioGasDisp + extraGas27Disp;
+      const balanceMesDisp = totalIngresosDisp - totalGastosDisp;
+
+      const benBase = baseIng - baseGas;
+      const irpfEstMes = benBase > 0 ? ((benBase * (1 - state.dificilPct)) * 0.20) : 0;
+      const netoRealMes = (isConIva ? (baseIng + ivaRep) : baseIng) - (isConIva ? (baseGas + ivaSop) : baseGas) - ret27 - irpfEstMes;
+
+      return {
+        mes,
+        baseIng,
+        baseGas,
+        ivaRep,
+        ivaSop,
+        ret27,
+        ingEnt: ingEntDisp,
+        ingFis: ingFisDisp,
+        diarioIng: diarioIngDisp,
+        diarioGas: diarioGasDisp,
+        gastosFijos: gastosFijosDisp,
+        comidaExtras: comidaExtrasDisp,
+        totalIngresos: totalIngresosDisp,
+        totalGastos: totalGastosDisp,
+        balanceMes: balanceMesDisp,
+        netoRealMes
+      };
+    }
+
+    function getWeekMetrics(weekNum) {
+      const isConIva = state.ivaMode === 'con_iva';
+      const rate = isConIva ? (Number(state.ivaPct || 0) / 100) : 0;
+
+      const diariosSem = state.diario.filter(d => !d.historical && getIsoWeek2027(d.fecha) === weekNum);
+      const entIngSem = state.entrenosIngresos.filter(x => getIsoWeek2027(x.fecha) === weekNum);
+      const entGasSem = state.entrenosGastos.filter(g => getIsoWeek2027(g.fecha) === weekNum);
+      const fisIngSem = state.fisioIngresos.filter(x => getIsoWeek2027(x.fecha) === weekNum);
+      const fisGasSem = state.fisioGastos.filter(g => getIsoWeek2027(g.fecha) === weekNum);
+
+      const dIngBase = diariosSem.filter(d => d.tipo === 'ingreso').reduce((a, d) => a + Number(d.monto || 0), 0);
+      const dGasBase = diariosSem.filter(d => d.tipo === 'gasto').reduce((a, d) => a + Number(d.monto || 0), 0);
+
+      const eIngBase = entIngSem.reduce((a, x) => a + calcIngresoBreakdown(x).base, 0);
+      const eIngIva = entIngSem.reduce((a, x) => a + calcIngresoBreakdown(x).iva, 0);
+      const eRet = entIngSem.reduce((a, x) => a + calcIngresoBreakdown(x).retEur, 0);
+      const eGasBase = entGasSem.reduce((a, g) => a + calcGastoBreakdown(g).base, 0);
+      const eGasIva = entGasSem.reduce((a, g) => a + calcGastoBreakdown(g).iva, 0);
+
+      const fIngBase = fisIngSem.reduce((a, x) => a + calcIngresoBreakdown(x).base, 0);
+      const fIngIva = fisIngSem.reduce((a, x) => a + calcIngresoBreakdown(x).iva, 0);
+      const fRet = fisIngSem.reduce((a, x) => a + calcIngresoBreakdown(x).retEur, 0);
+      const fGasBase = fisGasSem.reduce((a, g) => a + calcGastoBreakdown(g).base, 0);
+      const fGasIva = fisGasSem.reduce((a, g) => a + calcGastoBreakdown(g).iva, 0);
+
+      const baseIng = dIngBase + eIngBase + fIngBase;
+      const baseGas = dGasBase + eGasBase + fGasBase;
+      const retSem = eRet + fRet;
+      const ivaRep = isConIva ? (dIngBase * rate + eIngIva + fIngIva) : 0;
+      const ivaSop = isConIva ? (dGasBase * rate + eGasIva + fGasIva) : 0;
+
+      const benBase = baseIng - baseGas;
+      const irpfEst = benBase > 0 ? ((benBase * (1 - state.dificilPct)) * 0.20) : 0;
+      const netoReal = (isConIva ? (baseIng + ivaRep) : baseIng) - (isConIva ? (baseGas + ivaSop) : baseGas) - retSem - irpfEst;
+
+      return { baseIng, baseGas, ivaRep, ivaSop, retSem, netoReal };
+    }
+
+    // --- VISTA GENERAL: ANUAL Y MENSUAL ---
+    function renderAnual() {
+      const isConIva = state.ivaMode === 'con_iva';
+      const pct = Number(state.ivaPct ?? 21);
+
+      document.getElementById('anualTitulo').textContent = isConIva
+        ? `Registro Anual por Mes (Enero–Diciembre · Con IVA ${pct}%)`
+        : `Registro Anual por Mes (Enero–Diciembre · Sin IVA)`;
+      document.getElementById('anualSubtitulo').textContent = isConIva
+        ? `Mostrando importes con IVA (${pct}%) en ingresos y gastos`
+        : `Consolidado de control mensual.xlsx sincronizado con Entrenos, Fisio y Diario`;
+
+      const tbody = document.getElementById('tabla-anual-body');
+      const tfoot = document.getElementById('tabla-anual-foot');
+      tbody.innerHTML = '';
+
+      let sumEnt = 0, sumFis = 0, sumDIng = 0, sumIng = 0, sumFijos = 0, sumVar = 0, sumDGas = 0, sumGas = 0;
+
+      MESES.forEach((_, idx) => {
+        const m = getMonthMetrics(idx);
+        sumEnt += m.ingEnt;
+        sumFis += m.ingFis;
+        sumDIng += m.diarioIng;
+        sumIng += m.totalIngresos;
+        sumFijos += m.gastosFijos;
+        sumVar += m.comidaExtras;
+        sumDGas += m.diarioGas;
+        sumGas += m.totalGastos;
+
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(m.mes)}</td>
+            <td class="py-2.5 px-3 text-right text-teal-800 font-medium">${fmtEur(m.ingEnt)}</td>
+            <td class="py-2.5 px-3 text-right text-cyan-800 font-medium">${fmtEur(m.ingFis)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-700">${fmtEur(m.diarioIng)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-emerald-700">${fmtEur(m.totalIngresos)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${fmtEur(m.gastosFijos)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${fmtEur(m.comidaExtras)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${fmtEur(m.diarioGas)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-slate-900">${fmtEur(m.totalGastos)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold ${m.balanceMes >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${fmtEur(m.balanceMes)}</td>
+          </tr>
+        `;
+      });
+
+      const balanceAnual = sumIng - sumGas;
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-3 px-3">TOTAL ANUAL</td>
+          <td class="py-3 px-3 text-right text-teal-900">${fmtEur(sumEnt)}</td>
+          <td class="py-3 px-3 text-right text-cyan-900">${fmtEur(sumFis)}</td>
+          <td class="py-3 px-3 text-right">${fmtEur(sumDIng)}</td>
+          <td class="py-3 px-3 text-right text-emerald-800">${fmtEur(sumIng)}</td>
+          <td class="py-3 px-3 text-right">${fmtEur(sumFijos)}</td>
+          <td class="py-3 px-3 text-right">${fmtEur(sumVar)}</td>
+          <td class="py-3 px-3 text-right">${fmtEur(sumDGas)}</td>
+          <td class="py-3 px-3 text-right">${fmtEur(sumGas)}</td>
+          <td class="py-3 px-3 text-right ${balanceAnual >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${fmtEur(balanceAnual)}</td>
+        </tr>
+      `;
+
+      const pendTotal = state.deudas.reduce((acc, d) => acc + Math.max(0, Number(d.total || 0) - Number(d.pagado || 0)), 0);
+      document.getElementById('anual-kpis').innerHTML = `
+        <div class="card-panel p-4 border-l-4 border-l-emerald-500">
+          <span class="text-xs font-bold uppercase text-slate-500">Ingresos Anuales</span>
+          <strong class="block text-xl font-extrabold text-slate-900 mt-1 tabular-nums">${fmtEur(sumIng)}</strong>
+        </div>
+        <div class="card-panel p-4 border-l-4 border-l-rose-500">
+          <span class="text-xs font-bold uppercase text-slate-500">Gastos Anuales</span>
+          <strong class="block text-xl font-extrabold text-slate-900 mt-1 tabular-nums">${fmtEur(sumGas)}</strong>
+        </div>
+        <div class="card-panel p-4 border-l-4 ${balanceAnual >= 0 ? 'border-l-emerald-600' : 'border-l-rose-600'}">
+          <span class="text-xs font-bold uppercase text-slate-500">Balance Neto Anual</span>
+          <strong class="block text-xl font-extrabold ${balanceAnual >= 0 ? 'text-emerald-700' : 'text-rose-700'} mt-1 tabular-nums">${fmtEur(balanceAnual)}</strong>
+        </div>
+        <div class="card-panel p-4 border-l-4 border-l-amber-500">
+          <span class="text-xs font-bold uppercase text-slate-500">Deudas Pendientes</span>
+          <strong class="block text-xl font-extrabold text-amber-700 mt-1 tabular-nums">${fmtEur(pendTotal)}</strong>
+        </div>
+      `;
+    }
+
+    window.renderMensual = function() {
+      const sel = document.getElementById('select-mes-detalle');
+      if (!sel.options.length) {
+        MESES.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = m;
+          sel.appendChild(opt);
+        });
+      }
+      const mes = sel.value || MESES[0];
+      const mIdx = MESES.indexOf(mes);
+      const isConIva = state.ivaMode === 'con_iva';
+
+      const gasBody = document.getElementById('mensual-gastos-body');
+      gasBody.innerHTML = '';
+
+      Object.entries(state.gastos[mes].fijos).forEach(([con, val]) => {
+        const num = Number(val || 0);
+        gasBody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3">
+              <input type="text" value="${escapeAttr(con)}" onchange="renameGastoFijo('${escapeAttr(mes)}','${escapeAttr(con)}',this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-transparent hover:bg-white focus:bg-white focus:border-teal-600 px-2 py-1 text-xs sm:text-sm font-medium text-slate-900 focus:outline-none" />
+            </td>
+            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">Fijo</span></td>
+            <td class="py-2 px-3 text-right">
+              <input type="number" step="0.01" value="${num}" onchange="updateGastoFijo('${escapeAttr(mes)}','${escapeAttr(con)}',this.value)"
+                class="w-24 text-right rounded-lg border border-slate-300 bg-slate-50 focus:bg-white px-2 py-1 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+            </td>
+            <td class="py-2 px-3 text-center whitespace-nowrap space-x-1">
+              <button type="button" onclick="openEditGastoFijoModal('${escapeAttr(mes)}','${escapeAttr(con)}')" class="px-2 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">✎</button>
+              <button type="button" onclick="deleteGastoFijo('${escapeAttr(mes)}','${escapeAttr(con)}')" class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer">✕</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      const comida = Number(state.gastos[mes].comida || 0);
+      const extras = Number(state.gastos[mes].extras || 0);
+      gasBody.innerHTML += `
+        <tr class="bg-amber-50/40 hover:bg-amber-50/70">
+          <td class="py-2 px-3 font-bold text-slate-900">Gasto Comida</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Variable</span></td>
+          <td class="py-2 px-3 text-right">
+            <input type="number" step="0.01" value="${comida}" onchange="updateGastoVar('${escapeAttr(mes)}','comida',this.value)"
+              class="w-24 text-right rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs sm:text-sm font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </td>
+          <td class="py-2 px-3 text-center">
+            <button type="button" onclick="updateGastoVar('${escapeAttr(mes)}','comida',0)" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer" title="Poner a 0">0</button>
+          </td>
+        </tr>
+        <tr class="bg-amber-50/40 hover:bg-amber-50/70">
+          <td class="py-2 px-3 font-bold text-slate-900">Gastos Extras</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Variable</span></td>
+          <td class="py-2 px-3 text-right">
+            <input type="number" step="0.01" value="${extras}" onchange="updateGastoVar('${escapeAttr(mes)}','extras',this.value)"
+              class="w-24 text-right rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs sm:text-sm font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </td>
+          <td class="py-2 px-3 text-center">
+            <button type="button" onclick="updateGastoVar('${escapeAttr(mes)}','extras',0)" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer" title="Poner a 0">0</button>
+          </td>
+        </tr>
+      `;
+
+      const mObj = getMonthMetrics(mIdx >= 0 ? mIdx : 0);
+      const totIngDisp = mObj.totalIngresos;
+      const totGasDisp = mObj.totalGastos;
+      const balDisp = mObj.balanceMes;
+
+      document.getElementById('mensual-kpis').innerHTML = `
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5">
+          <span class="text-xs font-bold text-emerald-800 block">Ingresos ${escapeHtml(mes)} ${isConIva ? `(IVA ${state.ivaPct}%)` : '(Sin IVA)'}</span>
+          <strong class="text-lg font-extrabold text-emerald-950 block mt-0.5">${fmtEur(totIngDisp)}</strong>
+        </div>
+        <div class="rounded-xl bg-rose-50 border border-rose-200 p-3.5">
+          <span class="text-xs font-bold text-rose-800 block">Gastos ${escapeHtml(mes)} ${isConIva ? `(IVA ${state.ivaPct}%)` : '(Sin IVA)'}</span>
+          <strong class="text-lg font-extrabold text-rose-950 block mt-0.5">${fmtEur(totGasDisp)}</strong>
+        </div>
+        <div class="rounded-xl ${balDisp >= 0 ? 'bg-teal-50 border-teal-200' : 'bg-amber-50 border-amber-200'} border p-3.5">
+          <span class="text-xs font-bold ${balDisp >= 0 ? 'text-teal-800' : 'text-amber-800'} block">Balance ${escapeHtml(mes)}</span>
+          <strong class="text-lg font-extrabold ${balDisp >= 0 ? 'text-teal-950' : 'text-amber-950'} block mt-0.5">${fmtEur(balDisp)}</strong>
+        </div>
+      `;
+    };
+
+    window.updateGastoFijo = function(mes, con, val) {
+      state.gastos[mes].fijos[con] = parseFloat(val) || 0;
+      persistState(`Gasto ${con} (${mes})`);
+      renderAnual();
+      renderMensual();
+    };
+
+    window.renameGastoFijo = function(mes, oldName, newName) {
+      const clean = (newName || '').trim();
+      if (!clean || clean === oldName) {
+        renderMensual();
+        return;
+      }
+      const map = state.gastos[mes].fijos;
+      if (Object.prototype.hasOwnProperty.call(map, clean)) {
+        showToast('Ya existe un gasto con ese nombre');
+        renderMensual();
+        return;
+      }
+      const val = map[oldName] ?? 0;
+      delete map[oldName];
+      map[clean] = val;
+      persistState(`Renombrado a ${clean}`);
+      renderAll();
+    };
+
+    window.openEditGastoFijoModal = function(mes, con) {
+      const currentVal = Number(state.gastos[mes].fijos[con] || 0);
+      showModal({
+        title: `Editar Gasto Fijo (${mes})`,
+        desc: 'Modifica el concepto o el monto del gasto fijo.',
+        inputsHTML: `
+          <div>
+            <label for="edGfNom" class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
+            <input id="edGfNom" type="text" value="${escapeAttr(con)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="edGfVal" class="block text-xs font-bold text-slate-600 mb-1">Monto (€)</label>
+            <input id="edGfVal" type="number" step="0.01" value="${currentVal}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+          </div>
+        `,
+        confirmText: 'Guardar',
+        onConfirm: () => {
+          const newNom = document.getElementById('edGfNom').value.trim();
+          const newVal = parseFloat(document.getElementById('edGfVal').value) || 0;
+          if (!newNom) {
+            showToast('Escribe un concepto');
+            return false;
+          }
+          const map = state.gastos[mes].fijos;
+          if (newNom !== con) {
+            if (Object.prototype.hasOwnProperty.call(map, newNom)) {
+              showToast('Ya existe un gasto con ese nombre');
+              return false;
+            }
+            delete map[con];
+          }
+          map[newNom] = newVal;
+          persistState(`Actualizado ${newNom}`);
+          renderAll();
+          return true;
+        }
+      });
+    };
+
+    window.deleteGastoFijo = function(mes, con) {
+      delete state.gastos[mes].fijos[con];
+      persistState(`Eliminado gasto ${con}`);
+      renderAll();
+    };
+
+    window.updateGastoVar = function(mes, campo, val) {
+      state.gastos[mes][campo] = parseFloat(val) || 0;
+      persistState(`${campo} (${mes})`);
+      renderAnual();
+      renderMensual();
+    };
+
+    window.openAddGastoFijoModal = function() {
+      const mesActual = document.getElementById('select-mes-detalle').value || 'Enero';
+      showModal({
+        title: 'Añadir Gasto Fijo Mensual',
+        desc: 'Crea un nuevo gasto fijo mensual.',
+        inputsHTML: `
+          <div>
+            <label for="mGasNom" class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
+            <input id="mGasNom" type="text" placeholder="Ej. Seguro / Software" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="mGasVal" class="block text-xs font-bold text-slate-600 mb-1">Monto inicial (€)</label>
+              <input id="mGasVal" type="number" step="0.01" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="mGasScope" class="block text-xs font-bold text-slate-600 mb-1">Aplicar en</label>
+              <select id="mGasScope" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="mes">Solo en ${escapeAttr(mesActual)}</option>
+                <option value="anio">En todos los meses (2027)</option>
+              </select>
+            </div>
+          </div>
+        `,
+        confirmText: 'Añadir',
+        onConfirm: () => {
+          const nombre = document.getElementById('mGasNom').value.trim();
+          const val = parseFloat(document.getElementById('mGasVal').value) || 0;
+          const scope = document.getElementById('mGasScope').value;
+          if (!nombre) {
+            showToast('Escribe un concepto');
+            return false;
+          }
+          if (scope === 'anio') {
+            MESES.forEach(m => { state.gastos[m].fijos[nombre] = val; });
+          } else {
+            state.gastos[mesActual].fijos[nombre] = val;
+          }
+          persistState(`Añadido gasto ${nombre}`);
+          renderAll();
+          return true;
+        }
+      });
+    };
+
+    // --- ENTRENOS (PT 2027) ---
+    window.applyPresetEntreno = function(tipo, retPct, concepto, baseVal, modoIva) {
+      document.getElementById('entIngTipo').value = tipo;
+      document.getElementById('entIngRetPct').value = String(retPct);
+      if (baseVal !== undefined) document.getElementById('entIngBase').value = String(baseVal);
+      if (modoIva) document.getElementById('entIngModoIva').value = modoIva;
+      if (!document.getElementById('entIngConcepto').value) document.getElementById('entIngConcepto').value = concepto;
+      updateEntrenoPreview();
+    };
+
+    window.onEntrenoTipoChange = function() {
+      const t = document.getElementById('entIngTipo').value;
+      if (t === 'Particular') document.getElementById('entIngRetPct').value = '0';
+      else if (t === 'Centro Nuevo') document.getElementById('entIngRetPct').value = '7';
+      else document.getElementById('entIngRetPct').value = '15';
+      updateEntrenoPreview();
+    };
+
+    window.updateEntrenoPreview = function() {
+      const baseInp = Math.max(0, Number(document.getElementById('entIngBase').value) || 0);
+      const retPct = (Number(document.getElementById('entIngRetPct').value) || 0) / 100;
+      const modoIva = document.getElementById('entIngModoIva').value;
+      const bk = calcIngresoBreakdown({ base: baseInp, retPct, modoIva });
+
+      document.getElementById('entPrevRet').textContent = fmtEur(bk.retEur);
+      document.getElementById('entPrevBanco').textContent = fmtEur(bk.cobradoBanco);
+      document.getElementById('entPrevIrpf').textContent = fmtEur(bk.irpfEst);
+      document.getElementById('entPrevNeto').textContent = fmtEur(bk.netoFactura);
+    };
+
+    window.addEntrenoIngreso = function(e) {
+      e.preventDefault();
+      const baseVal = parseFloat(document.getElementById('entIngBase').value) || 0;
+      if (baseVal <= 0) {
+        showToast('Pon un importe mayor que 0');
+        return;
+      }
+      state.entrenosIngresos.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        fecha: document.getElementById('entIngFecha').value || '2027-01-15',
+        cliente: document.getElementById('entIngCliente').value.trim() || 'Cliente PT',
+        tipo: document.getElementById('entIngTipo').value,
+        concepto: document.getElementById('entIngConcepto').value.trim() || 'Entrenamiento',
+        base: baseVal,
+        retPct: (Number(document.getElementById('entIngRetPct').value) || 0) / 100,
+        modoIva: document.getElementById('entIngModoIva').value
+      });
+      document.getElementById('entIngBase').value = '';
+      document.getElementById('entIngConcepto').value = '';
+      updateEntrenoPreview();
+      persistState('Cobro Entrenos guardado');
+      renderAll();
+      showToast('Cobro Entrenos guardado');
+    };
+
+    window.openEditEntrenoIngresoModal = function(id) {
+      const item = state.entrenosIngresos.find(x => x.id === id);
+      if (!item) return;
+      showModal({
+        title: 'Editar Cobro / Factura Entrenos',
+        desc: 'Modifica fecha, cliente, concepto, importe, retención o IVA.',
+        inputsHTML: `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="edEntIngFecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+              <input id="edEntIngFecha" type="date" value="${escapeAttr(item.fecha)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edEntIngTipo" class="block text-xs font-bold text-slate-600 mb-1">Tipo</label>
+              <select id="edEntIngTipo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="Particular" ${item.tipo === 'Particular' ? 'selected' : ''}>Particular</option>
+                <option value="Centro Nuevo" ${item.tipo === 'Centro Nuevo' ? 'selected' : ''}>Centro Nuevo</option>
+                <option value="Centro / Gimnasio" ${item.tipo === 'Centro / Gimnasio' ? 'selected' : ''}>Centro / Gimnasio</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="edEntIngCli" class="block text-xs font-bold text-slate-600 mb-1">Cliente / Centro</label>
+              <input id="edEntIngCli" type="text" value="${escapeAttr(item.cliente)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edEntIngCon" class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
+              <input id="edEntIngCon" type="text" value="${escapeAttr(item.concepto)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="edEntIngBase" class="block text-xs font-bold text-slate-600 mb-1">Importe (€)</label>
+              <input id="edEntIngBase" type="number" step="0.01" min="0.01" value="${item.base}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="edEntIngModo" class="block text-xs font-bold text-slate-600 mb-1">IVA</label>
+              <select id="edEntIngModo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="sin_iva" ${item.modoIva === 'sin_iva' ? 'selected' : ''}>Sin IVA</option>
+                <option value="iva_incluido" ${item.modoIva === 'iva_incluido' ? 'selected' : ''}>IVA inc.</option>
+                <option value="mas_iva" ${item.modoIva === 'mas_iva' ? 'selected' : ''}>+IVA</option>
+              </select>
+            </div>
+            <div>
+              <label for="edEntIngRet" class="block text-xs font-bold text-slate-600 mb-1">% Retención</label>
+              <input id="edEntIngRet" type="number" step="0.1" min="0" max="50" value="${Math.round(Number(item.retPct || 0) * 1000) / 10}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+          </div>
+        `,
+        confirmText: 'Guardar',
+        onConfirm: () => {
+          const fecha = document.getElementById('edEntIngFecha').value;
+          const tipo = document.getElementById('edEntIngTipo').value;
+          const cliente = document.getElementById('edEntIngCli').value.trim();
+          const concepto = document.getElementById('edEntIngCon').value.trim();
+          const baseVal = parseFloat(document.getElementById('edEntIngBase').value);
+          const modoIva = document.getElementById('edEntIngModo').value;
+          const retPct = (parseFloat(document.getElementById('edEntIngRet').value) || 0) / 100;
+          if (!fecha || !cliente || !concepto || isNaN(baseVal) || baseVal <= 0) {
+            showToast('Completa los campos correctamente');
+            return false;
+          }
+          item.fecha = fecha;
+          item.tipo = tipo;
+          item.cliente = cliente;
+          item.concepto = concepto;
+          item.base = baseVal;
+          item.modoIva = modoIva;
+          item.retPct = retPct;
+          persistState('Cobro Entrenos editado');
+          renderAll();
+          return true;
+        }
+      });
+    };
+
+    window.deleteEntrenoIngreso = function(id) {
+      state.entrenosIngresos = state.entrenosIngresos.filter(x => x.id !== id);
+      persistState('Cobro Entrenos borrado');
+      renderAll();
+    };
+
+    window.applyPresetEntrenoGasto = function(concepto, cat, importe, modoIva) {
+      document.getElementById('entGasConcepto').value = concepto;
+      document.getElementById('entGasCat').value = cat;
+      document.getElementById('entGasImporte').value = String(importe);
+      if (modoIva) document.getElementById('entGasModoIva').value = modoIva;
+    };
+
+    window.addEntrenoGasto = function(e) {
+      e.preventDefault();
+      const imp = parseFloat(document.getElementById('entGasImporte').value) || 0;
+      if (imp <= 0) {
+        showToast('Pon un importe mayor que 0');
+        return;
+      }
+      state.entrenosGastos.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        fecha: document.getElementById('entGasFecha').value || '2027-01-15',
+        concepto: document.getElementById('entGasConcepto').value.trim() || 'Gasto PT',
+        categoria: document.getElementById('entGasCat').value.trim() || 'Entrenos',
+        importe: imp,
+        modoIva: document.getElementById('entGasModoIva').value
+      });
+      document.getElementById('entGasConcepto').value = '';
+      document.getElementById('entGasImporte').value = '';
+      persistState('Gasto Entrenos guardado');
+      renderAll();
+      showToast('Gasto Entrenos guardado');
+    };
+
+    window.openEditEntrenoGastoModal = function(id) {
+      const g = state.entrenosGastos.find(x => x.id === id);
+      if (!g) return;
+      showModal({
+        title: 'Editar Gasto Entrenos',
+        desc: 'Modifica fecha, importe, concepto, categoría o IVA.',
+        inputsHTML: `
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="edEntGasFecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+              <input id="edEntGasFecha" type="date" value="${escapeAttr(g.fecha)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edEntGasImp" class="block text-xs font-bold text-slate-600 mb-1">Importe (€)</label>
+              <input id="edEntGasImp" type="number" step="0.01" min="0.01" value="${g.importe}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="edEntGasModo" class="block text-xs font-bold text-slate-600 mb-1">IVA</label>
+              <select id="edEntGasModo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="sin_iva" ${g.modoIva === 'sin_iva' ? 'selected' : ''}>Sin IVA</option>
+                <option value="base_mas_iva" ${g.modoIva === 'base_mas_iva' ? 'selected' : ''}>Base + IVA</option>
+                <option value="total_iva_inc" ${g.modoIva === 'total_iva_inc' ? 'selected' : ''}>Total IVA inc.</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="edEntGasCon" class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
+              <input id="edEntGasCon" type="text" value="${escapeAttr(g.concepto)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edEntGasCat" class="block text-xs font-bold text-slate-600 mb-1">Categoría</label>
+              <input id="edEntGasCat" type="text" value="${escapeAttr(g.categoria)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+        `,
+        confirmText: 'Guardar',
+        onConfirm: () => {
+          const fecha = document.getElementById('edEntGasFecha').value;
+          const imp = parseFloat(document.getElementById('edEntGasImp').value);
+          const modoIva = document.getElementById('edEntGasModo').value;
+          const concepto = document.getElementById('edEntGasCon').value.trim();
+          const categoria = document.getElementById('edEntGasCat').value.trim();
+          if (!fecha || !concepto || !categoria || isNaN(imp) || imp <= 0) {
+            showToast('Revisa los campos del gasto');
+            return false;
+          }
+          g.fecha = fecha;
+          g.importe = imp;
+          g.modoIva = modoIva;
+          g.concepto = concepto;
+          g.categoria = categoria;
+          persistState('Gasto Entrenos editado');
+          renderAll();
+          return true;
+        }
+      });
+    };
+
+    window.deleteEntrenoGasto = function(id) {
+      state.entrenosGastos = state.entrenosGastos.filter(g => g.id !== id);
+      persistState('Gasto Entrenos borrado');
+      renderAll();
+    };
+
+    // --- FISIO (FISIOTERAPIA / CLÍNICA 2027) ---
+    window.applyPresetFisio = function(tipo, retPct, concepto, baseVal, modoIva) {
+      document.getElementById('fisIngTipo').value = tipo;
+      document.getElementById('fisIngRetPct').value = String(retPct);
+      if (baseVal !== undefined) document.getElementById('fisIngBase').value = String(baseVal);
+      if (modoIva) document.getElementById('fisIngModoIva').value = modoIva;
+      if (!document.getElementById('fisIngConcepto').value) document.getElementById('fisIngConcepto').value = concepto;
+      updateFisioPreview();
+    };
+
+    window.onFisioTipoChange = function() {
+      const t = document.getElementById('fisIngTipo').value;
+      if (t === 'Particular') document.getElementById('fisIngRetPct').value = '0';
+      else if (t === 'Clínica / Nuevo') document.getElementById('fisIngRetPct').value = '7';
+      else document.getElementById('fisIngRetPct').value = '15';
+      updateFisioPreview();
+    };
+
+    window.updateFisioPreview = function() {
+      const baseInp = Math.max(0, Number(document.getElementById('fisIngBase').value) || 0);
+      const retPct = (Number(document.getElementById('fisIngRetPct').value) || 0) / 100;
+      const modoIva = document.getElementById('fisIngModoIva').value;
+      const bk = calcIngresoBreakdown({ base: baseInp, retPct, modoIva });
+
+      document.getElementById('fisPrevRet').textContent = fmtEur(bk.retEur);
+      document.getElementById('fisPrevBanco').textContent = fmtEur(bk.cobradoBanco);
+      document.getElementById('fisPrevIrpf').textContent = fmtEur(bk.irpfEst);
+      document.getElementById('fisPrevNeto').textContent = fmtEur(bk.netoFactura);
+    };
+
+    window.addFisioIngreso = function(e) {
+      e.preventDefault();
+      const baseVal = parseFloat(document.getElementById('fisIngBase').value) || 0;
+      if (baseVal <= 0) {
+        showToast('Pon un importe mayor que 0');
+        return;
+      }
+      state.fisioIngresos.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        fecha: document.getElementById('fisIngFecha').value || '2027-01-15',
+        cliente: document.getElementById('fisIngCliente').value.trim() || 'Paciente / Clínica',
+        tipo: document.getElementById('fisIngTipo').value,
+        concepto: document.getElementById('fisIngConcepto').value.trim() || 'Fisioterapia',
+        base: baseVal,
+        retPct: (Number(document.getElementById('fisIngRetPct').value) || 0) / 100,
+        modoIva: document.getElementById('fisIngModoIva').value
+      });
+      document.getElementById('fisIngBase').value = '';
+      document.getElementById('fisIngConcepto').value = '';
+      updateFisioPreview();
+      persistState('Cobro Fisioterapia guardado');
+      renderAll();
+      showToast('Cobro Fisioterapia guardado');
+    };
+
+    window.openEditFisioIngresoModal = function(id) {
+      const item = state.fisioIngresos.find(x => x.id === id);
+      if (!item) return;
+      showModal({
+        title: 'Editar Cobro Fisioterapia',
+        desc: 'Modifica clínica/paciente, importe, retención o IVA.',
+        inputsHTML: `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="edFisIngFecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+              <input id="edFisIngFecha" type="date" value="${escapeAttr(item.fecha)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edFisIngTipo" class="block text-xs font-bold text-slate-600 mb-1">Tipo</label>
+              <select id="edFisIngTipo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="Particular" ${item.tipo === 'Particular' ? 'selected' : ''}>Particular</option>
+                <option value="Clínica / Nuevo" ${item.tipo === 'Clínica / Nuevo' ? 'selected' : ''}>Clínica / Nuevo</option>
+                <option value="Clínica" ${item.tipo === 'Clínica' ? 'selected' : ''}>Clínica</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="edFisIngCli" class="block text-xs font-bold text-slate-600 mb-1">Clínica / Paciente</label>
+              <input id="edFisIngCli" type="text" value="${escapeAttr(item.cliente)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edFisIngCon" class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
+              <input id="edFisIngCon" type="text" value="${escapeAttr(item.concepto)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="edFisIngBase" class="block text-xs font-bold text-slate-600 mb-1">Importe (€)</label>
+              <input id="edFisIngBase" type="number" step="0.01" min="0.01" value="${item.base}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="edFisIngModo" class="block text-xs font-bold text-slate-600 mb-1">IVA</label>
+              <select id="edFisIngModo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="sin_iva" ${item.modoIva === 'sin_iva' ? 'selected' : ''}>Sin IVA</option>
+                <option value="iva_incluido" ${item.modoIva === 'iva_incluido' ? 'selected' : ''}>IVA inc.</option>
+                <option value="mas_iva" ${item.modoIva === 'mas_iva' ? 'selected' : ''}>+IVA</option>
+              </select>
+            </div>
+            <div>
+              <label for="edFisIngRet" class="block text-xs font-bold text-slate-600 mb-1">% Retención</label>
+              <input id="edFisIngRet" type="number" step="0.1" min="0" max="50" value="${Math.round(Number(item.retPct || 0) * 1000) / 10}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+          </div>
+        `,
+        confirmText: 'Guardar',
+        onConfirm: () => {
+          const fecha = document.getElementById('edFisIngFecha').value;
+          const tipo = document.getElementById('edFisIngTipo').value;
+          const cliente = document.getElementById('edFisIngCli').value.trim();
+          const concepto = document.getElementById('edFisIngCon').value.trim();
+          const baseVal = parseFloat(document.getElementById('edFisIngBase').value);
+          const modoIva = document.getElementById('edFisIngModo').value;
+          const retPct = (parseFloat(document.getElementById('edFisIngRet').value) || 0) / 100;
+          if (!fecha || !cliente || !concepto || isNaN(baseVal) || baseVal <= 0) {
+            showToast('Completa los campos correctamente');
+            return false;
+          }
+          item.fecha = fecha;
+          item.tipo = tipo;
+          item.cliente = cliente;
+          item.concepto = concepto;
+          item.base = baseVal;
+          item.modoIva = modoIva;
+          item.retPct = retPct;
+          persistState('Cobro Fisioterapia editado');
+          renderAll();
+          return true;
+        }
+      });
+    };
+
+    window.deleteFisioIngreso = function(id) {
+      state.fisioIngresos = state.fisioIngresos.filter(x => x.id !== id);
+      persistState('Cobro Fisioterapia borrado');
+      renderAll();
+    };
+
+    window.applyPresetFisioGasto = function(concepto, cat, importe, modoIva) {
+      document.getElementById('fisGasConcepto').value = concepto;
+      document.getElementById('fisGasCat').value = cat;
+      document.getElementById('fisGasImporte').value = String(importe);
+      if (modoIva) document.getElementById('fisGasModoIva').value = modoIva;
+    };
+
+    window.addFisioGasto = function(e) {
+      e.preventDefault();
+      const imp = parseFloat(document.getElementById('fisGasImporte').value) || 0;
+      if (imp <= 0) {
+        showToast('Pon un importe mayor que 0');
+        return;
+      }
+      state.fisioGastos.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        fecha: document.getElementById('fisGasFecha').value || '2027-01-15',
+        concepto: document.getElementById('fisGasConcepto').value.trim() || 'Gasto Fisio',
+        categoria: document.getElementById('fisGasCat').value.trim() || 'Fisioterapia',
+        importe: imp,
+        modoIva: document.getElementById('fisGasModoIva').value
+      });
+      document.getElementById('fisGasConcepto').value = '';
+      document.getElementById('fisGasImporte').value = '';
+      persistState('Gasto Fisioterapia guardado');
+      renderAll();
+      showToast('Gasto Fisioterapia guardado');
+    };
+
+    window.openEditFisioGastoModal = function(id) {
+      const g = state.fisioGastos.find(x => x.id === id);
+      if (!g) return;
+      showModal({
+        title: 'Editar Gasto Fisioterapia',
+        desc: 'Modifica fecha, importe, concepto, categoría o IVA.',
+        inputsHTML: `
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="edFisGasFecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+              <input id="edFisGasFecha" type="date" value="${escapeAttr(g.fecha)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edFisGasImp" class="block text-xs font-bold text-slate-600 mb-1">Importe (€)</label>
+              <input id="edFisGasImp" type="number" step="0.01" min="0.01" value="${g.importe}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="edFisGasModo" class="block text-xs font-bold text-slate-600 mb-1">IVA</label>
+              <select id="edFisGasModo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="sin_iva" ${g.modoIva === 'sin_iva' ? 'selected' : ''}>Sin IVA</option>
+                <option value="base_mas_iva" ${g.modoIva === 'base_mas_iva' ? 'selected' : ''}>Base + IVA</option>
+                <option value="total_iva_inc" ${g.modoIva === 'total_iva_inc' ? 'selected' : ''}>Total IVA inc.</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="edFisGasCon" class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
+              <input id="edFisGasCon" type="text" value="${escapeAttr(g.concepto)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edFisGasCat" class="block text-xs font-bold text-slate-600 mb-1">Categoría</label>
+              <input id="edFisGasCat" type="text" value="${escapeAttr(g.categoria)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+        `,
+        confirmText: 'Guardar',
+        onConfirm: () => {
+          const fecha = document.getElementById('edFisGasFecha').value;
+          const imp = parseFloat(document.getElementById('edFisGasImp').value);
+          const modoIva = document.getElementById('edFisGasModo').value;
+          const concepto = document.getElementById('edFisGasCon').value.trim();
+          const categoria = document.getElementById('edFisGasCat').value.trim();
+          if (!fecha || !concepto || !categoria || isNaN(imp) || imp <= 0) {
+            showToast('Revisa los campos del gasto');
+            return false;
+          }
+          g.fecha = fecha;
+          g.importe = imp;
+          g.modoIva = modoIva;
+          g.concepto = concepto;
+          g.categoria = categoria;
+          persistState('Gasto Fisioterapia editado');
+          renderAll();
+          return true;
+        }
+      });
+    };
+
+    window.deleteFisioGasto = function(id) {
+      state.fisioGastos = state.fisioGastos.filter(g => g.id !== id);
+      persistState('Gasto Fisioterapia borrado');
+      renderAll();
+    };
+
+    function renderMovimientosSeparados() {
+      const isConIva = state.ivaMode === 'con_iva';
+
+      // Entrenos
+      document.getElementById('entIngCount').textContent = state.entrenosIngresos.length;
+      document.getElementById('entGasCount').textContent = state.entrenosGastos.length;
+
+      const totEntIng = state.entrenosIngresos.reduce((a, x) => {
+        const bk = calcIngresoBreakdown(x);
+        return a + (isConIva ? (bk.base + bk.iva) : bk.base);
+      }, 0);
+      const totEntGas = state.entrenosGastos.reduce((a, g) => {
+        const bk = calcGastoBreakdown(g);
+        return a + (isConIva ? bk.total : bk.base);
+      }, 0);
+
+      const entBaseIng = state.entrenosIngresos.reduce((a, x) => a + calcIngresoBreakdown(x).base, 0);
+      const entBaseGas = state.entrenosGastos.reduce((a, g) => a + calcGastoBreakdown(g).base, 0);
+      const entIvaRep = isConIva ? state.entrenosIngresos.reduce((a, x) => a + calcIngresoBreakdown(x).iva, 0) : 0;
+      const entIvaSop = isConIva ? state.entrenosGastos.reduce((a, g) => a + calcGastoBreakdown(g).iva, 0) : 0;
+      const entRet = state.entrenosIngresos.reduce((a, x) => a + calcIngresoBreakdown(x).retEur, 0);
+      const entBen = entBaseIng - entBaseGas;
+      const entIrpfCuota = entBen > 0 ? ((entBen * (1 - state.dificilPct)) * 0.20) : 0;
+      const entIrpfPagar = Math.max(0, entIrpfCuota - entRet);
+      const entIvaPagar = Math.max(0, entIvaRep - entIvaSop);
+      const entNetoReal = (isConIva ? (entBaseIng + entIvaRep) : entBaseIng) - (isConIva ? (entBaseGas + entIvaSop) : entBaseGas) - entRet - entIrpfCuota;
+
+      document.getElementById('entrenos-fiscal-box').innerHTML = `
+        <div class="bg-white rounded-xl p-3 border border-teal-200">
+          <span class="text-slate-500 block">Mod. 303 IVA Entrenos</span>
+          <strong class="text-sm font-extrabold text-sky-900 block mt-0.5">${fmtEur(entIvaPagar)}</strong>
+          <span class="text-[11px] text-slate-400">Rep. ${fmtEur(entIvaRep)} · Sop. ${fmtEur(entIvaSop)}</span>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-teal-200">
+          <span class="text-slate-500 block">Mod. 130 IRPF Entrenos</span>
+          <strong class="text-sm font-extrabold text-amber-800 block mt-0.5">${fmtEur(entIrpfPagar)}</strong>
+          <span class="text-[11px] text-slate-400">Cuota 20%: ${fmtEur(entIrpfCuota)} · Ret: ${fmtEur(entRet)}</span>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-teal-200">
+          <span class="text-slate-500 block">Pago Impuestos Entrenos</span>
+          <strong class="text-sm font-extrabold text-rose-800 block mt-0.5">${fmtEur(entIvaPagar + entIrpfPagar)}</strong>
+          <span class="text-[11px] text-slate-400">IVA + IRPF a ingresar</span>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-teal-200">
+          <span class="text-slate-500 block">Neto Real Entrenos</span>
+          <strong class="text-sm font-extrabold text-emerald-700 block mt-0.5">${fmtEur(entNetoReal)}</strong>
+          <span class="text-[11px] text-slate-400">Tras gastos, ret. e IRPF</span>
+        </div>
+      `;
+
+      document.getElementById('entIngTotalBadge').textContent = fmtEur(totEntIng);
+      document.getElementById('entGasTotalBadge').textContent = fmtEur(totEntGas);
+      document.getElementById('entrenos-kpis').innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">Cobros: ${fmtEur(totEntIng)}</span>
+        <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-bold">Gastos: ${fmtEur(totEntGas)}</span>
+        <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-900 font-extrabold">Neto: ${fmtEur(entNetoReal)}</span>
+      `;
+
+      const entIngEl = document.getElementById('listaEntrenosIngresos');
+      entIngEl.innerHTML = '';
+      if (!state.entrenosIngresos.length) {
+        entIngEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Sin cobros de Entrenos registrados.</p>';
+      } else {
+        state.entrenosIngresos.forEach(item => {
+          const bk = calcIngresoBreakdown(item);
+          const dispVal = isConIva ? (bk.base + bk.iva) : bk.base;
+          entIngEl.innerHTML += `
+            <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2.5 hover:bg-slate-50 tabular-nums">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(item.cliente)} <span class="text-teal-700 font-semibold">· ${escapeHtml(item.concepto)}</span></div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(item.fecha)} · Sem ${getIsoWeek2027(item.fecha)} · Ret ${Math.round(Number(item.retPct || 0) * 100)}% (${fmtEur(bk.retEur)})</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs sm:text-sm font-extrabold text-emerald-700">Neto ${fmtEur(bk.netoFactura)}</div>
+                <div class="text-[11px] text-slate-500">${isConIva ? 'Total' : 'Base'} ${fmtEur(dispVal)}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="openEditEntrenoIngresoModal(${item.id})" class="px-2 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">✎</button>
+                <button type="button" onclick="deleteEntrenoIngreso(${item.id})" class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer">Borrar</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      const entGasEl = document.getElementById('listaEntrenosGastos');
+      entGasEl.innerHTML = '';
+      if (!state.entrenosGastos.length) {
+        entGasEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Sin gastos de Entrenos registrados.</p>';
+      } else {
+        state.entrenosGastos.forEach(g => {
+          const bk = calcGastoBreakdown(g);
+          const dispVal = isConIva ? bk.total : bk.base;
+          entGasEl.innerHTML += `
+            <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2.5 hover:bg-slate-50 tabular-nums">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(g.concepto)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(g.fecha)} · ${escapeHtml(g.categoria)}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs sm:text-sm font-extrabold text-rose-700">-${fmtEur(dispVal)}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="openEditEntrenoGastoModal(${g.id})" class="px-2 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">✎</button>
+                <button type="button" onclick="deleteEntrenoGasto(${g.id})" class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer">Borrar</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      // Fisio
+      document.getElementById('fisIngCount').textContent = state.fisioIngresos.length;
+      document.getElementById('fisGasCount').textContent = state.fisioGastos.length;
+
+      const totFisIng = state.fisioIngresos.reduce((a, x) => {
+        const bk = calcIngresoBreakdown(x);
+        return a + (isConIva ? (bk.base + bk.iva) : bk.base);
+      }, 0);
+      const totFisGas = state.fisioGastos.reduce((a, g) => {
+        const bk = calcGastoBreakdown(g);
+        return a + (isConIva ? bk.total : bk.base);
+      }, 0);
+
+      const fisBaseIng = state.fisioIngresos.reduce((a, x) => a + calcIngresoBreakdown(x).base, 0);
+      const fisBaseGas = state.fisioGastos.reduce((a, g) => a + calcGastoBreakdown(g).base, 0);
+      const fisIvaRep = isConIva ? state.fisioIngresos.reduce((a, x) => a + calcIngresoBreakdown(x).iva, 0) : 0;
+      const fisIvaSop = isConIva ? state.fisioGastos.reduce((a, g) => a + calcGastoBreakdown(g).iva, 0) : 0;
+      const fisRet = state.fisioIngresos.reduce((a, x) => a + calcIngresoBreakdown(x).retEur, 0);
+      const fisBen = fisBaseIng - fisBaseGas;
+      const fisIrpfCuota = fisBen > 0 ? ((fisBen * (1 - state.dificilPct)) * 0.20) : 0;
+      const fisIrpfPagar = Math.max(0, fisIrpfCuota - fisRet);
+      const fisIvaPagar = Math.max(0, fisIvaRep - fisIvaSop);
+      const fisNetoReal = (isConIva ? (fisBaseIng + fisIvaRep) : fisBaseIng) - (isConIva ? (fisBaseGas + fisIvaSop) : fisBaseGas) - fisRet - fisIrpfCuota;
+
+      document.getElementById('fisio-fiscal-box').innerHTML = `
+        <div class="bg-white rounded-xl p-3 border border-cyan-200">
+          <span class="text-slate-500 block">IVA Fisio (A pagar)</span>
+          <strong class="text-sm font-extrabold text-sky-900 block mt-0.5">${fmtEur(fisIvaPagar)}</strong>
+          <span class="text-[11px] text-slate-400">Rep. ${fmtEur(fisIvaRep)} · Sop. ${fmtEur(fisIvaSop)}</span>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-cyan-200">
+          <span class="text-slate-500 block">IRPF Mod. 130 Fisio</span>
+          <strong class="text-sm font-extrabold text-amber-800 block mt-0.5">${fmtEur(fisIrpfPagar)}</strong>
+          <span class="text-[11px] text-slate-400">Cuota 20%: ${fmtEur(fisIrpfCuota)} · Ret: ${fmtEur(fisRet)}</span>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-cyan-200">
+          <span class="text-slate-500 block">Pago Impuestos Fisio</span>
+          <strong class="text-sm font-extrabold text-rose-800 block mt-0.5">${fmtEur(fisIvaPagar + fisIrpfPagar)}</strong>
+          <span class="text-[11px] text-slate-400">IVA + IRPF a ingresar</span>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-cyan-200">
+          <span class="text-slate-500 block">Neto Real Fisio</span>
+          <strong class="text-sm font-extrabold text-emerald-700 block mt-0.5">${fmtEur(fisNetoReal)}</strong>
+          <span class="text-[11px] text-slate-400">Tras gastos, ret. e IRPF</span>
+        </div>
+      `;
+
+      document.getElementById('fisIngTotalBadge').textContent = fmtEur(totFisIng);
+      document.getElementById('fisGasTotalBadge').textContent = fmtEur(totFisGas);
+      document.getElementById('fisio-kpis').innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">Cobros Fisio: ${fmtEur(totFisIng)}</span>
+        <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-bold">Gastos Fisio: ${fmtEur(totFisGas)}</span>
+        <span class="px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-900 font-extrabold">Neto Fisio: ${fmtEur(fisNetoReal)}</span>
+      `;
+
+      const fisIngEl = document.getElementById('listaFisioIngresos');
+      fisIngEl.innerHTML = '';
+      if (!state.fisioIngresos.length) {
+        fisIngEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Sin cobros de Fisioterapia registrados.</p>';
+      } else {
+        state.fisioIngresos.forEach(item => {
+          const bk = calcIngresoBreakdown(item);
+          const dispVal = isConIva ? (bk.base + bk.iva) : bk.base;
+          fisIngEl.innerHTML += `
+            <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2.5 hover:bg-slate-50 tabular-nums">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(item.cliente)} <span class="text-cyan-700 font-semibold">· ${escapeHtml(item.concepto)}</span></div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(item.fecha)} · Sem ${getIsoWeek2027(item.fecha)} · Ret ${Math.round(Number(item.retPct || 0) * 100)}% (${fmtEur(bk.retEur)})</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs sm:text-sm font-extrabold text-emerald-700">Neto ${fmtEur(bk.netoFactura)}</div>
+                <div class="text-[11px] text-slate-500">${isConIva ? 'Total' : 'Base'} ${fmtEur(dispVal)}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="openEditFisioIngresoModal(${item.id})" class="px-2 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">✎</button>
+                <button type="button" onclick="deleteFisioIngreso(${item.id})" class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer">Borrar</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      const fisGasEl = document.getElementById('listaFisioGastos');
+      fisGasEl.innerHTML = '';
+      if (!state.fisioGastos.length) {
+        fisGasEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Sin gastos de Fisioterapia registrados.</p>';
+      } else {
+        state.fisioGastos.forEach(g => {
+          const bk = calcGastoBreakdown(g);
+          const dispVal = isConIva ? bk.total : bk.base;
+          fisGasEl.innerHTML += `
+            <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2.5 hover:bg-slate-50 tabular-nums">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(g.concepto)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(g.fecha)} · ${escapeHtml(g.categoria)}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs sm:text-sm font-extrabold text-rose-700">-${fmtEur(dispVal)}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="openEditFisioGastoModal(${g.id})" class="px-2 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">✎</button>
+                <button type="button" onclick="deleteFisioGasto(${g.id})" class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer">Borrar</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+    }
+
+    // --- DIARIO Y DEUDAS ---
+    const DIARIO_CATS = [
+      'Comida / Supermercado',
+      'Extras / Ocio',
+      'Transporte',
+      'Casa / Servicios',
+      'Entrenos',
+      'Fisioterapia',
+      'Pago Deuda',
+      'Ampliación Deuda / Préstamo',
+      'Otros'
+    ];
+
+    function ambitBadge(ambito) {
+      if (ambito === 'entrenos') {
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800">🏋️ Entrenos</span>';
+      }
+      if (ambito === 'fisio') {
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-100 text-cyan-800">🩺 Fisio</span>';
+      }
+      return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">General</span>';
+    }
+
+    window.renderDiario = function() {
+      const filSel = document.getElementById('filtro-diario-mes');
+      if (filSel.options.length === 1) {
+        MESES.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = m;
+          filSel.appendChild(opt);
+        });
+      }
+      const filtroMes = filSel.value;
+      const filtroAmbito = document.getElementById('filtro-diario-ambito').value;
+      const tbody = document.getElementById('tabla-diario-body');
+      tbody.innerHTML = '';
+
+      const lista = state.diario
+        .filter(d => (filtroMes === 'TODOS' || getMesFromFecha(d.fecha) === filtroMes))
+        .filter(d => (filtroAmbito === 'TODOS' || (d.ambito || 'general') === filtroAmbito))
+        .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+
+      const sumIng = lista.filter(d => d.tipo === 'ingreso').reduce((a, d) => a + Number(d.monto || 0), 0);
+      const sumGas = lista.filter(d => d.tipo === 'gasto').reduce((a, d) => a + Number(d.monto || 0), 0);
+      const neto = sumIng - sumGas;
+      document.getElementById('diario-resumen').innerHTML =
+        `${lista.length} mov.: Ingresos <span class="font-bold text-emerald-700">${fmtEur(sumIng)}</span> · Gastos <span class="font-bold text-rose-700">${fmtEur(sumGas)}</span> · Neto <span class="font-bold ${neto >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${fmtEur(neto)}</span>`;
+
+      if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">Sin movimientos en este filtro.</td></tr>';
+        return;
+      }
+
+      lista.forEach(item => {
+        const isIng = item.tipo === 'ingreso';
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-medium text-slate-700">${escapeHtml(item.fecha)}</td>
+            <td class="py-2.5 px-3">${ambitBadge(item.ambito || 'general')}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isIng ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${isIng ? 'Ingreso' : 'Gasto'}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(item.cat)}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(item.desc)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold ${isIng ? 'text-emerald-700' : 'text-rose-700'}">
+              ${isIng ? '+' : '-'}${fmtEur(item.monto)}
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1">
+              <button type="button" onclick="openEditDiarioModal(${item.id})" class="px-2 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">✎</button>
+              <button type="button" onclick="deleteDiario(${item.id})" class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer">✕</button>
+            </td>
+          </tr>
+        `;
+      });
+    };
+
+    window.addDiario = function(e) {
+      e.preventDefault();
+      const monto = parseFloat(document.getElementById('d-monto').value) || 0;
+      if (monto <= 0) {
+        showToast('Pon un monto mayor que 0');
+        return;
+      }
+      state.diario.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        fecha: document.getElementById('d-fecha').value || '2027-01-15',
+        ambito: document.getElementById('d-ambito').value || 'general',
+        tipo: document.getElementById('d-tipo').value,
+        cat: document.getElementById('d-cat').value,
+        desc: document.getElementById('d-desc').value.trim(),
+        monto: monto,
+        historical: false
+      });
+      document.getElementById('d-desc').value = '';
+      document.getElementById('d-monto').value = '';
+      persistState('Movimiento diario guardado');
+      renderAll();
+      showToast('Movimiento guardado');
+    };
+
+    window.openEditDiarioModal = function(id) {
+      const item = state.diario.find(d => d.id === id);
+      if (!item) return;
+      const catOpts = DIARIO_CATS.map(c => `<option value="${escapeAttr(c)}" ${item.cat === c ? 'selected' : ''}>${escapeAttr(c)}</option>`).join('');
+      const amb = item.ambito || 'general';
+      showModal({
+        title: 'Editar Movimiento Diario',
+        desc: 'Actualiza los datos o el ámbito del movimiento.',
+        inputsHTML: `
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="edDiFecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+              <input id="edDiFecha" type="date" value="${escapeAttr(item.fecha)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edDiAmbito" class="block text-xs font-bold text-slate-600 mb-1">Ámbito</label>
+              <select id="edDiAmbito" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="general" ${amb === 'general' ? 'selected' : ''}>General</option>
+                <option value="entrenos" ${amb === 'entrenos' ? 'selected' : ''}>🏋️ Entrenos</option>
+                <option value="fisio" ${amb === 'fisio' ? 'selected' : ''}>🩺 Fisio</option>
+              </select>
+            </div>
+            <div>
+              <label for="edDiTipo" class="block text-xs font-bold text-slate-600 mb-1">Tipo</label>
+              <select id="edDiTipo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="gasto" ${item.tipo === 'gasto' ? 'selected' : ''}>Gasto (-)</option>
+                <option value="ingreso" ${item.tipo === 'ingreso' ? 'selected' : ''}>Ingreso (+)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="edDiCat" class="block text-xs font-bold text-slate-600 mb-1">Categoría</label>
+            <select id="edDiCat" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">${catOpts}</select>
+          </div>
+          <div>
+            <label for="edDiDesc" class="block text-xs font-bold text-slate-600 mb-1">Descripción</label>
+            <input id="edDiDesc" type="text" value="${escapeAttr(item.desc)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="edDiMonto" class="block text-xs font-bold text-slate-600 mb-1">Monto (€)</label>
+            <input id="edDiMonto" type="number" step="0.01" min="0.01" value="${item.monto}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+          </div>
+        `,
+        confirmText: 'Guardar',
+        onConfirm: () => {
+          const fecha = document.getElementById('edDiFecha').value;
+          const ambito = document.getElementById('edDiAmbito').value;
+          const tipo = document.getElementById('edDiTipo').value;
+          const cat = document.getElementById('edDiCat').value;
+          const desc = document.getElementById('edDiDesc').value.trim();
+          const monto = parseFloat(document.getElementById('edDiMonto').value);
+          if (!fecha || !desc || isNaN(monto) || monto <= 0) {
+            showToast('Revisa los campos del movimiento');
+            return false;
+          }
+          item.fecha = fecha;
+          item.ambito = ambito;
+          item.tipo = tipo;
+          item.cat = cat;
+          item.desc = desc;
+          item.monto = monto;
+          persistState('Movimiento editado');
+          renderAll();
+          return true;
+        }
+      });
+    };
+
+    window.deleteDiario = function(id) {
+      state.diario = state.diario.filter(d => d.id !== id);
+      persistState('Movimiento borrado');
+      renderAll();
+    };
+
+    function renderDeudas() {
+      const tbody = document.getElementById('tabla-deudas-body');
+      tbody.innerHTML = '';
+
+      let totDeuda = 0, totPagado = 0;
+
+      state.deudas.forEach(d => {
+        const total = Number(d.total || 0);
+        const pagado = Number(d.pagado || 0);
+        const pend = Math.max(0, total - pagado);
+        const pct = total > 0 ? Math.min(100, Math.round((pagado / total) * 100)) : 100;
+        totDeuda += total;
+        totPagado += pagado;
+
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(d.nombre)}</td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(d.concepto)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-800">${fmtEur(total)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-emerald-700">${fmtEur(pagado)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold ${pend > 0 ? 'text-rose-700' : 'text-emerald-700'}">${fmtEur(pend)}</td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-1.5">
+                <div class="flex-1 bg-slate-200 h-2 rounded-full overflow-hidden">
+                  <div class="h-full ${pend === 0 ? 'bg-emerald-500' : 'bg-teal-600'}" style="width:${pct}%"></div>
+                </div>
+                <span class="text-[11px] font-bold text-slate-600 w-8 text-right">${pct}%</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="openAmpliarDeudaModal(${d.id})" class="px-2 py-1 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white cursor-pointer">+ Ampliar</button>
+              <button type="button" onclick="openAbonarDeudaModal(${d.id})" class="px-2 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">+ Abonar</button>
+              <button type="button" onclick="openEditDeudaModal(${d.id})" class="px-2 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">✎</button>
+              <button type="button" onclick="deleteDeuda(${d.id})" class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer">✕</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      const totPend = Math.max(0, totDeuda - totPagado);
+      document.getElementById('deudas-mini-kpis').innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 font-bold">Total: ${fmtEur(totDeuda)}</span>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">Abonado: ${fmtEur(totPagado)}</span>
+        <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-bold">Pendiente: ${fmtEur(totPend)}</span>
+      `;
+    }
+
+    window.addDeuda = function(e) {
+      e.preventDefault();
+      const total = parseFloat(document.getElementById('deu-total').value) || 0;
+      const pagado = parseFloat(document.getElementById('deu-pagado').value) || 0;
+      if (total <= 0) {
+        showToast('El total de la deuda debe ser mayor que 0');
+        return;
+      }
+      state.deudas.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        nombre: document.getElementById('deu-nombre').value.trim(),
+        concepto: document.getElementById('deu-concepto').value.trim(),
+        total: total,
+        pagado: Math.max(0, pagado),
+        fecha: document.getElementById('deu-fecha').value
+      });
+      e.target.reset();
+      document.getElementById('deu-pagado').value = '0';
+      persistState('Deuda añadida');
+      renderAll();
+      showToast('Deuda añadida');
+    };
+
+    window.openAmpliarDeudaModal = function(id) {
+      const deuda = state.deudas.find(d => d.id === id);
+      if (!deuda) return;
+      const pend = Math.max(0, Number(deuda.total || 0) - Number(deuda.pagado || 0));
+
+      showModal({
+        title: `Ampliar / Aumentar: ${deuda.nombre}`,
+        desc: `Deuda actual: ${fmtEur(deuda.total)} · Pendiente: ${fmtEur(pend)}. Suma un préstamo o ampliación.`,
+        inputsHTML: `
+          <div>
+            <label for="ampMonto" class="block text-xs font-bold text-slate-600 mb-1">Importe a sumar (€)</label>
+            <input id="ampMonto" type="number" step="0.01" min="0.01" placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="ampFecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+              <input id="ampFecha" type="date" value="${new Date().toISOString().split('T')[0]}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="ampDiario" class="block text-xs font-bold text-slate-600 mb-1">En Registro Diario</label>
+              <select id="ampDiario" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="ingreso">Anotar como Ingreso (+)</option>
+                <option value="none">No anotar en Diario</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="ampNota" class="block text-xs font-bold text-slate-600 mb-1">Nota (opcional)</label>
+            <input id="ampNota" type="text" placeholder="Ej. Ampliación préstamo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        `,
+        confirmText: 'Aumentar Deuda',
+        confirmClass: 'bg-amber-600 hover:bg-amber-700',
+        onConfirm: () => {
+          const monto = parseFloat(document.getElementById('ampMonto').value);
+          const fecha = document.getElementById('ampFecha').value || new Date().toISOString().split('T')[0];
+          const diarioOpt = document.getElementById('ampDiario').value;
+          const nota = document.getElementById('ampNota').value.trim();
+          if (isNaN(monto) || monto <= 0) {
+            showToast('Introduce un importe válido');
+            return false;
+          }
+          deuda.total = Number(deuda.total || 0) + monto;
+          if (nota) {
+            deuda.concepto = deuda.concepto ? `${deuda.concepto} · +${fmtEur(monto)} (${nota})` : `+${fmtEur(monto)} (${nota})`;
+          }
+          if (diarioOpt === 'ingreso') {
+            state.diario.push({
+              id: Date.now() + Math.floor(Math.random() * 1000),
+              fecha,
+              ambito: 'general',
+              tipo: 'ingreso',
+              cat: 'Ampliación Deuda / Préstamo',
+              desc: nota ? `Ampliación ${deuda.nombre}: ${nota}` : `Ampliación ${deuda.nombre}`,
+              monto,
+              historical: false
+            });
+          }
+          persistState('Deuda ampliada');
+          renderAll();
+          showToast(`Deuda aumentada en ${fmtEur(monto)}`);
+          return true;
+        }
+      });
+    };
+
+    window.openAbonarDeudaModal = function(id) {
+      const deuda = state.deudas.find(d => d.id === id);
+      if (!deuda) return;
+      const pend = Math.max(0, Number(deuda.total || 0) - Number(deuda.pagado || 0));
+
+      showModal({
+        title: `Abonar / Reducir: ${deuda.nombre}`,
+        desc: `Pendiente actual: ${fmtEur(pend)}. Registra un abono o pago parcial.`,
+        inputsHTML: `
+          <div>
+            <label for="abMonto" class="block text-xs font-bold text-slate-600 mb-1">Monto a abonar (€)</label>
+            <input id="abMonto" type="number" step="0.01" min="0.01" placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="abFecha" class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+              <input id="abFecha" type="date" value="${new Date().toISOString().split('T')[0]}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="abDiario" class="block text-xs font-bold text-slate-600 mb-1">En Registro Diario</label>
+              <select id="abDiario" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="gasto">Anotar como Gasto (-)</option>
+                <option value="none">No anotar en Diario</option>
+              </select>
+            </div>
+          </div>
+        `,
+        confirmText: 'Registrar Abono',
+        confirmClass: 'bg-emerald-600 hover:bg-emerald-700',
+        onConfirm: () => {
+          const monto = parseFloat(document.getElementById('abMonto').value);
+          const fecha = document.getElementById('abFecha').value || new Date().toISOString().split('T')[0];
+          const diarioOpt = document.getElementById('abDiario').value;
+          if (isNaN(monto) || monto <= 0) {
+            showToast('Introduce un importe válido');
+            return false;
+          }
+          deuda.pagado = Number(deuda.pagado || 0) + monto;
+          if (diarioOpt === 'gasto') {
+            state.diario.push({
+              id: Date.now() + Math.floor(Math.random() * 1000),
+              fecha,
+              ambito: 'general',
+              tipo: 'gasto',
+              cat: 'Pago Deuda',
+              desc: `Abono a ${deuda.nombre}`,
+              monto,
+              historical: false
+            });
+          }
+          persistState('Abono registrado');
+          renderAll();
+          showToast(`Abono de ${fmtEur(monto)} registrado`);
+          return true;
+        }
+      });
+    };
+
+    window.openEditDeudaModal = function(id) {
+      const deuda = state.deudas.find(d => d.id === id);
+      if (!deuda) return;
+      showModal({
+        title: 'Editar Deuda',
+        desc: 'Modifica acreedor, concepto, total, abonado o vencimiento.',
+        inputsHTML: `
+          <div>
+            <label for="edDeuNom" class="block text-xs font-bold text-slate-600 mb-1">Acreedor</label>
+            <input id="edDeuNom" type="text" value="${escapeAttr(deuda.nombre)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="edDeuCon" class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
+            <input id="edDeuCon" type="text" value="${escapeAttr(deuda.concepto)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="edDeuTot" class="block text-xs font-bold text-slate-600 mb-1">Total Deuda (€)</label>
+              <input id="edDeuTot" type="number" step="0.01" min="0" value="${deuda.total}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="edDeuPag" class="block text-xs font-bold text-slate-600 mb-1">Abonado (€)</label>
+              <input id="edDeuPag" type="number" step="0.01" min="0" value="${deuda.pagado}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+          </div>
+          <div>
+            <label for="edDeuFec" class="block text-xs font-bold text-slate-600 mb-1">Vencimiento</label>
+            <input id="edDeuFec" type="date" value="${escapeAttr(deuda.fecha || '')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        `,
+        confirmText: 'Guardar',
+        onConfirm: () => {
+          const nombre = document.getElementById('edDeuNom').value.trim();
+          const concepto = document.getElementById('edDeuCon').value.trim();
+          const total = parseFloat(document.getElementById('edDeuTot').value);
+          const pagado = parseFloat(document.getElementById('edDeuPag').value);
+          const fecha = document.getElementById('edDeuFec').value;
+          if (!nombre || !concepto || isNaN(total) || total < 0 || isNaN(pagado) || pagado < 0) {
+            showToast('Revisa los datos de la deuda');
+            return false;
+          }
+          deuda.nombre = nombre;
+          deuda.concepto = concepto;
+          deuda.total = total;
+          deuda.pagado = pagado;
+          deuda.fecha = fecha;
+          persistState('Deuda editada');
+          renderAll();
+          return true;
+        }
+      });
+    };
+
+    window.deleteDeuda = function(id) {
+      state.deudas = state.deudas.filter(d => d.id !== id);
+      persistState('Deuda borrada');
+      renderAll();
+    };
+
+    // --- IVA / IRPF GENERAL, SIMULADORES Y TABLAS ---
+    window.setDificil = function(v) {
+      state.dificilPct = v;
+      document.getElementById('btnDificil5').classList.toggle('active', v === 0.05);
+      document.getElementById('btnDificil10').classList.toggle('active', v === 0.10);
+      persistState(`Difícil justificación ${Math.round(v * 100)}%`);
+      renderAll();
+    };
+
+    window.updatePagado130 = function(v) {
+      state.pagado130 = Math.max(0, Number(v) || 0);
+      persistState('130 pagado actualizado');
+      renderFiscal();
+    };
+
+    function populateFiscalSelectors() {
+      const st = document.getElementById('selTrimestre');
+      if (st) st.value = String(state.selectedTrimestre ?? 1);
+
+      const sm = document.getElementById('selMes');
+      if (!sm.options.length) {
+        MESES.forEach((m, i) => {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = m + ' 2027';
+          sm.appendChild(opt);
+        });
+      }
+      sm.value = state.selectedMes ?? 0;
+
+      const ss = document.getElementById('selSemana');
+      if (!ss.options.length) {
+        for (let w = 1; w <= 52; w++) {
+          const opt = document.createElement('option');
+          opt.value = w;
+          opt.textContent = 'Semana ' + w;
+          ss.appendChild(opt);
+        }
+      }
+      ss.value = state.selectedSemana ?? 2;
+    }
+
+    function renderFiscal() {
+      populateFiscalSelectors();
+      state.selectedTrimestre = Number(document.getElementById('selTrimestre').value) || 1;
+      state.selectedMes = Number(document.getElementById('selMes').value) || 0;
+      state.selectedSemana = Number(document.getElementById('selSemana').value) || 1;
+      const periodo = document.getElementById('resumenPeriodo').value;
+
+      const monthsData = MESES.map((_, idx) => getMonthMetrics(idx));
+      const totalBase = monthsData.reduce((a, m) => a + m.baseIng, 0);
+      const totalGasBase = monthsData.reduce((a, m) => a + m.baseGas, 0);
+      const totalIvaRep = monthsData.reduce((a, m) => a + m.ivaRep, 0);
+      const totalIvaSop = monthsData.reduce((a, m) => a + m.ivaSop, 0);
+      const totalRet = monthsData.reduce((a, m) => a + m.ret27, 0);
+
+      const trimMonths = monthsData.filter((_, idx) => getQuarterFromMonthIndex(idx) === state.selectedTrimestre);
+      const trimRep = trimMonths.reduce((a, m) => a + m.ivaRep, 0);
+      const trimSop = trimMonths.reduce((a, m) => a + m.ivaSop, 0);
+      const trim303Pagar = Math.max(0, trimRep - trimSop);
+      const anual303Pagar = Math.max(0, totalIvaRep - totalIvaSop);
+
+      const ben = totalBase - totalGasBase;
+      const dif = ben * state.dificilPct;
+      const ren = ben - dif;
+      const cuota20 = ren * 0.20;
+      const pagarTrim130 = Math.max(0, cuota20 - totalRet - (Number(state.pagado130) || 0));
+
+      const isConIva = state.ivaMode === 'con_iva';
+      const ingDispAnual = isConIva ? (totalBase + totalIvaRep) : totalBase;
+      const gasDispAnual = isConIva ? (totalGasBase + totalIvaSop) : totalGasBase;
+      const cobradoBancoAnual = ingDispAnual - totalRet;
+      const netoAnio = ingDispAnual - gasDispAnual - cuota20;
+
+      document.getElementById('m303RepTrim').textContent = fmtEur(trimRep);
+      document.getElementById('m303SopTrim').textContent = fmtEur(trimSop);
+      document.getElementById('m303PagarTrim').textContent = fmtEur(trim303Pagar);
+      document.getElementById('m303Anual').textContent = fmtEur(anual303Pagar);
+
+      document.getElementById('m130Ing').textContent = fmtEur(totalBase);
+      document.getElementById('m130Gas').textContent = fmtEur(totalGasBase);
+      document.getElementById('m130Ben').textContent = fmtEur(ben);
+      document.getElementById('m130DifLabel').textContent = `Difícil justificación (${Math.round(state.dificilPct * 100)}%)`;
+      document.getElementById('m130Dif').textContent = fmtEur(dif);
+      document.getElementById('m130Ren').textContent = fmtEur(ren);
+      document.getElementById('m130Cuota').textContent = fmtEur(cuota20);
+      document.getElementById('m130Ret').textContent = fmtEur(totalRet);
+      document.getElementById('m130Pagar').textContent = fmtEur(pagarTrim130);
+      document.getElementById('totalTrimestreImpuestos').textContent = fmtEur(pagarTrim130 + trim303Pagar);
+      document.getElementById('m130ApartarMes').textContent = fmtEur((pagarTrim130 + trim303Pagar) / 3);
+      document.getElementById('m130NetoFinal').textContent = fmtEur(netoAnio);
+
+      const pagInp = document.getElementById('m130PagadoInput');
+      if (document.activeElement !== pagInp) pagInp.value = state.pagado130 ?? 0;
+
+      const mObj = monthsData[state.selectedMes];
+      const mIngDisp = isConIva ? (mObj.baseIng + mObj.ivaRep) : mObj.baseIng;
+      const mGasDisp = isConIva ? (mObj.baseGas + mObj.ivaSop) : mObj.baseGas;
+      document.getElementById('statMesNeto').textContent = fmtEur(mObj.netoRealMes);
+      document.getElementById('statMesDetalle').textContent = `Ing ${fmtEur(mIngDisp)} · Gas ${fmtEur(mGasDisp)}`;
+
+      const wObj = getWeekMetrics(state.selectedSemana);
+      const wIngDisp = isConIva ? (wObj.baseIng + wObj.ivaRep) : wObj.baseIng;
+      const wGasDisp = isConIva ? (wObj.baseGas + wObj.ivaSop) : wObj.baseGas;
+      document.getElementById('statSemNeto').textContent = fmtEur(wObj.netoReal);
+      document.getElementById('statSemDetalle').textContent = `Ing ${fmtEur(wIngDisp)} · Gas ${fmtEur(wGasDisp)}`;
+
+      if (periodo === 'trimestre') {
+        const tIng = trimMonths.reduce((a, m) => a + (isConIva ? (m.baseIng + m.ivaRep) : m.baseIng), 0);
+        const tGas = trimMonths.reduce((a, m) => a + (isConIva ? (m.baseGas + m.ivaSop) : m.baseGas), 0);
+        const tRet = trimMonths.reduce((a, m) => a + m.ret27, 0);
+        const tNeto = trimMonths.reduce((a, m) => a + m.netoRealMes, 0);
+        document.getElementById('heroNeto').textContent = fmtEur(tNeto);
+        document.getElementById('heroBase').textContent = fmtEur(tIng);
+        document.getElementById('heroCobrado').textContent = fmtEur(tIng - tRet);
+        document.getElementById('heroGastos').textContent = fmtEur(tGas);
+        document.getElementById('heroSub').textContent = `${state.selectedTrimestre}T 2027 (${isConIva ? `Con IVA ${state.ivaPct}%` : 'Sin IVA'}) · Mod. 303 ${fmtEur(trim303Pagar)} · Mod. 130 ${fmtEur(pagarTrim130)}`;
+      } else if (periodo === 'mes') {
+        document.getElementById('heroNeto').textContent = fmtEur(mObj.netoRealMes);
+        document.getElementById('heroBase').textContent = fmtEur(mIngDisp);
+        document.getElementById('heroCobrado').textContent = fmtEur(mIngDisp - mObj.ret27);
+        document.getElementById('heroGastos').textContent = fmtEur(mGasDisp);
+        document.getElementById('heroSub').textContent = `${mObj.mes} 2027 (${isConIva ? `Con IVA ${state.ivaPct}%` : 'Sin IVA'}) · Retenciones ${fmtEur(mObj.ret27)}`;
+      } else if (periodo === 'semana') {
+        document.getElementById('heroNeto').textContent = fmtEur(wObj.netoReal);
+        document.getElementById('heroBase').textContent = fmtEur(wIngDisp);
+        document.getElementById('heroCobrado').textContent = fmtEur(wIngDisp - wObj.retSem);
+        document.getElementById('heroGastos').textContent = fmtEur(wGasDisp);
+        document.getElementById('heroSub').textContent = `Semana ${state.selectedSemana} · 2027 (${isConIva ? `Con IVA ${state.ivaPct}%` : 'Sin IVA'}) · Retenciones ${fmtEur(wObj.retSem)}`;
+      } else {
+        document.getElementById('heroNeto').textContent = fmtEur(netoAnio);
+        document.getElementById('heroBase').textContent = fmtEur(ingDispAnual);
+        document.getElementById('heroCobrado').textContent = fmtEur(cobradoBancoAnual);
+        document.getElementById('heroGastos').textContent = fmtEur(gasDispAnual);
+        document.getElementById('heroSub').textContent = `Año 2027 (${isConIva ? `Con IVA ${state.ivaPct}%` : 'Sin IVA'}) · IRPF est. ${fmtEur(cuota20)} · Retenciones ${fmtEur(totalRet)}`;
+      }
+    }
+
+    window.renderSimulador = function() {
+      const netoDeseado = Number(document.getElementById('simNetoDeseado').value) || 0;
+      const gastosMes = Number(document.getElementById('simGastosMes').value) || 0;
+      const retMedia = (Number(document.getElementById('simRetMedia').value) || 0) / 100;
+
+      state.sim = Object.assign({}, state.sim || {}, { netoDeseado, gastosMes, retMedia: retMedia * 100 });
+      persistState('Simulador Entrenos actualizado');
+
+      const factorNeto = 1 - ((1 - state.dificilPct) * 0.20);
+      const factMes = (netoDeseado / factorNeto) + gastosMes;
+      const factSem = factMes / (52 / 12);
+      const retMes = factMes * retMedia;
+      const mod130Trim = Math.max(0, (((factMes - gastosMes) * (1 - state.dificilPct) * 0.20) * 3) - (retMes * 3));
+      const ivaRate = state.ivaMode === 'con_iva' ? (Number(state.ivaPct || 0) / 100) : 0;
+      const mod303Trim = Math.max(0, ((factMes - gastosMes) * ivaRate) * 3);
+
+      document.getElementById('simFactMes').textContent = fmtEur(factMes);
+      document.getElementById('simFactSem').textContent = fmtEur(factSem);
+      document.getElementById('simBancoMes').textContent = fmtEur(factMes - retMes);
+      document.getElementById('simMod130Trim').textContent = fmtEur(mod130Trim);
+      document.getElementById('simMod303Trim').textContent = fmtEur(mod303Trim);
+      document.getElementById('simImpuestosTotalTrim').textContent = fmtEur(mod130Trim + mod303Trim);
+    };
+
+    window.renderSimuladorFisio = function() {
+      const netoDeseado = Number(document.getElementById('simFisNetoDeseado').value) || 0;
+      const gastosMes = Number(document.getElementById('simFisGastosMes').value) || 0;
+      const retMedia = (Number(document.getElementById('simFisRetMedia').value) || 0) / 100;
+
+      state.sim = Object.assign({}, state.sim || {}, {
+        fisNetoDeseado: netoDeseado,
+        fisGastosMes: gastosMes,
+        fisRetMedia: retMedia * 100
+      });
+      persistState('Simulador Fisio actualizado');
+
+      const factorNeto = 1 - ((1 - state.dificilPct) * 0.20);
+      const factMes = (netoDeseado / factorNeto) + gastosMes;
+      const factSem = factMes / (52 / 12);
+      const retMes = factMes * retMedia;
+      const mod130Trim = Math.max(0, (((factMes - gastosMes) * (1 - state.dificilPct) * 0.20) * 3) - (retMes * 3));
+      const ivaRate = state.ivaMode === 'con_iva' ? (Number(state.ivaPct || 0) / 100) : 0;
+      const mod303Trim = Math.max(0, ((factMes - gastosMes) * ivaRate) * 3);
+
+      document.getElementById('simFisFactMes').textContent = fmtEur(factMes);
+      document.getElementById('simFisFactSem').textContent = fmtEur(factSem);
+      document.getElementById('simFisBancoMes').textContent = fmtEur(factMes - retMes);
+      document.getElementById('simFisMod130Trim').textContent = fmtEur(mod130Trim);
+      document.getElementById('simFisMod303Trim').textContent = fmtEur(mod303Trim);
+      document.getElementById('simFisImpuestosTotalTrim').textContent = fmtEur(mod130Trim + mod303Trim);
+    };
+
+    function renderTablas2027() {
+      const isConIva = state.ivaMode === 'con_iva';
+      const mBody = document.getElementById('tablaMensualBody');
+      mBody.innerHTML = '';
+
+      MESES.forEach((m, idx) => {
+        const obj = getMonthMetrics(idx);
+        const ingDisp = isConIva ? (obj.baseIng + obj.ivaRep) : obj.baseIng;
+        const gasDisp = isConIva ? (obj.baseGas + obj.ivaSop) : obj.baseGas;
+        mBody.innerHTML += `
+          <tr>
+            <td class="py-2 px-2 font-semibold text-slate-800">${escapeHtml(m)}</td>
+            <td class="py-2 px-2 text-right">${fmtEur(ingDisp)}</td>
+            <td class="py-2 px-2 text-right text-amber-700">${fmtEur(obj.ret27)}</td>
+            <td class="py-2 px-2 text-right text-rose-700">${fmtEur(gasDisp)}</td>
+            <td class="py-2 px-2 text-right font-extrabold text-emerald-700">${fmtEur(obj.netoRealMes)}</td>
+          </tr>
+        `;
+      });
+
+      const sBody = document.getElementById('tablaSemanalBody');
+      sBody.innerHTML = '';
+      let rowsCount = 0;
+
+      for (let w = 1; w <= 52; w++) {
+        const wObj = getWeekMetrics(w);
+        if (!state.showAllWeeks && wObj.baseIng === 0 && wObj.baseGas === 0) continue;
+        const ingDisp = isConIva ? (wObj.baseIng + wObj.ivaRep) : wObj.baseIng;
+        const gasDisp = isConIva ? (wObj.baseGas + wObj.ivaSop) : wObj.baseGas;
+        rowsCount++;
+        sBody.innerHTML += `
+          <tr>
+            <td class="py-2 px-2 font-semibold text-slate-800">Semana ${w}</td>
+            <td class="py-2 px-2 text-right">${fmtEur(ingDisp)}</td>
+            <td class="py-2 px-2 text-right text-amber-700">${fmtEur(wObj.retSem)}</td>
+            <td class="py-2 px-2 text-right text-rose-700">${fmtEur(gasDisp)}</td>
+            <td class="py-2 px-2 text-right font-extrabold text-emerald-700">${fmtEur(wObj.netoReal)}</td>
+          </tr>
+        `;
+      }
+
+      if (!rowsCount) {
+        sBody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-slate-400">Sin movimientos semanales todavía.</td></tr>';
+      }
+    }
+
+    window.toggleTodasSemanas = function() {
+      state.showAllWeeks = !state.showAllWeeks;
+      persistState('Filtro semanas actualizado');
+      renderTablas2027();
+    };
+
+    // --- RESPALDO: .HTML, .JSON, SUBIR ARCHIVO, COPIAR/PEGAR, RESTAURAR ---
+    window.downloadHtmlApp = function() {
+      const htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'control_financiero.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('App descargada (.html)');
+    };
+
+    window.exportJsonFile = function() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `control_financiero_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado');
+    };
+
+    window.importJsonFile = function(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state = normalizeState(parsed);
+          persistState('JSON importado');
+          renderAll();
+          showToast('Archivo JSON importado');
+        } catch (err) {
+          showToast('Archivo JSON no válido');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    };
+
+    window.copyJsonToBox = function() {
+      const box = document.getElementById('jsonBox');
+      box.value = JSON.stringify(state, null, 2);
+      try {
+        box.select();
+        document.execCommand('copy');
+      } catch (e) {}
+      showToast('JSON cargado en el cuadro');
+    };
+
+    window.importJsonFromBox = function() {
+      try {
+        const rawText = document.getElementById('jsonBox').value.trim();
+        if (!rawText) {
+          showToast('Pega un JSON primero');
+          return;
+        }
+        const parsed = JSON.parse(rawText);
+        state = normalizeState(parsed);
+        persistState('JSON restaurado');
+        renderAll();
+        showToast('Datos restaurados desde JSON');
+      } catch (e) {
+        showToast('JSON no válido');
+      }
+    };
+
+    window.confirmRestaurarExcel = function() {
+      showModal({
+        title: 'Restaurar Datos Originales',
+        desc: '¿Deseas volver a los datos originales de control mensual.xlsx y 2027? Se sobrescribirán tus cambios guardados.',
+        confirmText: 'Restaurar',
+        confirmClass: 'bg-rose-600 hover:bg-rose-700',
+        onConfirm: () => {
+          state = cloneOriginal();
+          persistState('Datos originales restaurados');
+          document.getElementById('m130PagadoInput').value = state.pagado130;
+          document.getElementById('simNetoDeseado').value = state.sim.netoDeseado;
+          document.getElementById('simGastosMes').value = state.sim.gastosMes;
+          document.getElementById('simRetMedia').value = state.sim.retMedia;
+          document.getElementById('simFisNetoDeseado').value = state.sim.fisNetoDeseado;
+          document.getElementById('simFisGastosMes').value = state.sim.fisGastosMes;
+          document.getElementById('simFisRetMedia').value = state.sim.fisRetMedia;
+          updateEntrenoPreview();
+          updateFisioPreview();
+          renderAll();
+          showToast('Datos originales restaurados');
+          return true;
+        }
+      });
+    };
+
+    function renderAll() {
+      syncIvaUI();
+      renderAnual();
+      renderMensual();
+      renderMovimientosSeparados();
+      renderDiario();
+      renderDeudas();
+      renderFiscal();
+      renderSimulador();
+      renderSimuladorFisio();
+      renderTablas2027();
+    }
+
+    (function init() {
+      loadState();
+
+      document.getElementById('m130PagadoInput').value = state.pagado130 ?? 0;
+      document.getElementById('simNetoDeseado').value = state.sim.netoDeseado ?? 2000;
+      document.getElementById('simGastosMes').value = state.sim.gastosMes ?? 717.65;
+      document.getElementById('simRetMedia').value = state.sim.retMedia ?? 15;
+      document.getElementById('simFisNetoDeseado').value = state.sim.fisNetoDeseado ?? 1500;
+      document.getElementById('simFisGastosMes').value = state.sim.fisGastosMes ?? 300.00;
+      document.getElementById('simFisRetMedia').value = state.sim.fisRetMedia ?? 15;
+
+      const today2027 = '2027-01-15';
+      document.getElementById('d-fecha').value = today2027;
+      document.getElementById('entIngFecha').value = today2027;
+      document.getElementById('entGasFecha').value = today2027;
+      document.getElementById('fisIngFecha').value = today2027;
+      document.getElementById('fisGasFecha').value = today2027;
+
+      updateEntrenoPreview();
+      updateFisioPreview();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
+```
